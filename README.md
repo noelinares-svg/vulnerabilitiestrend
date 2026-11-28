@@ -12,6 +12,7 @@ Versión en línea: https://noelinares-svg.github.io/vulnerabilitiestrend/
 | `site/logo-light.svg`, `site/logo-dark.svg` | Logo de Vicarius para tema claro y oscuro |
 | `site/data.json` | Datos. Se genera en cada actualización; no se guarda en el repositorio |
 | `scripts/collect.py` | Recolector: descarga las fuentes y genera `data.json` (Python 3, sin dependencias externas) |
+| `scripts/historico.json` | Conteos mensuales de los años ya cerrados (2023 a 2025) para el comparativo anual; el año en curso se recalcula en cada actualización |
 | `.github/workflows/actualizar.yml` | Tarea programada: actualiza cada 3 horas y publica en GitHub Pages |
 
 ## Cómo funciona
@@ -44,6 +45,7 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin cl
 - **Tipografía de marca:** la guía de Vicarius usa Basier Square, que es comercial. Aquí se usa Albert Sans como alternativa libre; para cambiarla basta con cargar Basier Square y ajustar `--font`.
 - **Enlace de demo:** `https://www.vicarius.io/request-a-demo`, usado en el botón final y en cada fila de la tabla.
 - **Reglas de prioridad:** función `prio()` en `index.html`.
+- **Comparativo anual:** funciones `cmpData()` y `renderCmp()` en `index.html`; los años comparados salen de `HIST_YEARS` en `collect.py`. Al cambiar de año, el recolector calcula solo el año que falte en `historico.json`.
 - **Países de la sección de ransomware:** lista `AMERICAS` en `collect.py` y objeto `REG` en `index.html`.
 
 ## Fuentes de datos
