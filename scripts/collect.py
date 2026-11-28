@@ -97,6 +97,33 @@ def month_counts():
     return out
 cve_por_mes = cached("meses.json", month_counts)
 
+# ---------- B2. Histórico anual: los años cerrados se guardan en scripts/historico.json
+log("Histórico anual")
+HIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "historico.json")
+HIST_YEARS = [YEAR - 3, YEAR - 2, YEAR - 1]
+def month_range(y, m):
+    last = (datetime.date(y + (m == 12), (m % 12) + 1, 1) - datetime.timedelta(days=1)).day
+    return f"pubStartDate={y}-{m:02d}-01T00:00:00.000Z&pubEndDate={y}-{m:02d}-{last}T23:59:59.999Z&resultsPerPage=1&noRejected"
+def year_counts(y, upto=12, extra=""):
+    return [nvd(month_range(y, m) + extra)["totalResults"] for m in range(1, upto + 1)]
+CRIT = "&cvssV3Severity=CRITICAL"
+try:
+    hist = json.load(open(HIST_FILE))
+except Exception:
+    hist = {}
+hist_changed = False
+for y in HIST_YEARS:
+    if str(y) not in hist:
+        log("  calculando", y)
+        hist[str(y)] = {"cve": year_counts(y), "crit": year_counts(y, extra=CRIT)}
+        hist_changed = True
+if hist_changed:
+    json.dump(hist, open(HIST_FILE, "w"), separators=(",", ":"))
+if os.environ.get("HIST_ONLY") == "1":
+    log("LISTO histórico", {k: sum(v["cve"]) for k, v in hist.items()})
+    sys.exit(0)
+crit_now = cached("crit.json", lambda: year_counts(YEAR, NOW.month, CRIT))
+
 # ---------- C. NVD hasKev (fecha de publicación de cada CVE del KEV)
 log("NVD hasKev")
 def has_kev():
@@ -244,6 +271,7 @@ log("Ransomware Américas")
 AMERICAS = ("US CA MX GT BZ SV HN NI CR PA CU DO HT JM TT BS BB AG DM GD KN LC VC PR "
             "CO VE EC PE BO CL AR UY PY BR GY SR").split()
 rans = {}
+rw_hist = {str(y): [0] * 12 for y in HIST_YEARS + [YEAR]}
 for cc in AMERICAS:
     arr = None
     for i in range(4):
@@ -265,6 +293,8 @@ for cc in AMERICAS:
     by_m, groups, n = {}, {}, 0
     for v in arr if isinstance(arr, list) else []:
         d = str(v.get("attackdate") or v.get("discovered") or v.get("published") or "")[:10]
+        if d[:4] in rw_hist and d[5:7].isdigit() and 1 <= int(d[5:7]) <= 12:
+            rw_hist[d[:4]][int(d[5:7]) - 1] += 1
         if not d.startswith(str(YEAR)):
             continue
         n += 1
@@ -325,6 +355,10 @@ data = {
     "ssvc": {"consultados": len(cands), "conDatos": sum(1 for v in ssvc_map.values() if v)},
     "exploits": {"nuclei": len(ex_n), "metasploit": len(ex_m), "exploitdb": len(ex_e)},
     "ransomware": rans,
+    "hist": {"anios": HIST_YEARS + [YEAR],
+             "cve": dict({str(y): hist[str(y)]["cve"] for y in HIST_YEARS}, **{str(YEAR): [cve_por_mes[k] for k in sorted(cve_por_mes)]}),
+             "crit": dict({str(y): hist[str(y)]["crit"] for y in HIST_YEARS}, **{str(YEAR): crit_now}),
+             "rw": {y: (v if y != str(YEAR) else v[:NOW.month]) for y, v in rw_hist.items()}},
     "peticionesNvd": stats["nvd"],
     "errores": stats["errors"],
 }

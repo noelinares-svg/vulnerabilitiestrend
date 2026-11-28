@@ -155,6 +155,20 @@ td.right,th.right{text-align:right}
 .bars .bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
 .bars .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+.cmpwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.cmp{display:grid;grid-template-columns:minmax(150px,1.7fr) repeat(4,minmax(74px,1fr));min-width:470px;font-size:14px}
+.cmp>div{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+.cmp>div.hd{background:var(--bg2);color:var(--ink3);font-size:12.5px;font-weight:500}
+.cmp>div.hd b{font-size:16px;font-weight:600;color:var(--ink)}
+.cmp>div.r{align-items:flex-end;text-align:right}
+.cmp>div.cur{background:var(--accent-soft)}
+.cmp>div.last{border-bottom:0}
+.cmp .val{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.cmp .var{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink3)}
+.cmp .var.up{color:var(--p1)}.cmp .var.down{color:var(--ok)}
+.cmp .lb small{color:var(--ink3);font-size:12px}
+.seg.wrapseg{flex-wrap:wrap}
+@media (max-width:860px){.cmp{grid-template-columns:minmax(92px,1.25fr) repeat(4,minmax(0,1fr));min-width:0;font-size:12.5px}.cmp>div{padding:9px 5px}.cmp>div.lb,.cmp>div.hd:first-child{padding-left:10px}.cmp .val{font-size:13px}.cmp>div.hd b{font-size:14px}.cmp>div.hd span{font-size:10.5px}.cmp .var{font-size:10.5px}.cmp .lb small{font-size:11px}}
 .sumbox{white-space:pre-wrap;font-family:var(--mono);font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);overflow-wrap:anywhere}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .rule{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
@@ -243,6 +257,7 @@ section,.hero{scroll-margin-top:112px}
     <a class="logo" href="#inicio" aria-label="Vicarius"><img class="l" src="logo-light.svg" alt="Vicarius"><img class="d" src="logo-dark.svg" alt="Vicarius"></a>
     <nav class="nav" aria-label="Secciones">
       <a href="#panorama" data-i18n="nav_pan"></a>
+      <a href="#comparativo" data-i18n="nav_cmp"></a>
       <a href="#lista" data-i18n="nav_list"></a>
       <a href="#resumen" data-i18n="nav_sum"></a>
       <a href="#region" data-i18n="nav_reg"></a>
@@ -284,7 +299,25 @@ section,.hero{scroll-margin-top:112px}
   </div>
 </section>
 
-<section id="lista" class="alt">
+<section id="comparativo" class="alt">
+  <div class="wrap">
+    <div class="sec-head"><div><div class="eyebrow" data-i18n="cmp_eye"></div><h2 data-i18n="cmp_h"></h2><p data-i18n="cmp_p"></p></div>
+      <div class="seg" role="group" id="cmpMode"></div></div>
+    <div class="cmpwrap"><div class="cmp" id="cmpTable"></div></div>
+    <div class="sub" id="cmp_note" style="margin:10px 0 18px;color:var(--ink3);font-size:13px"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+        <div><h3 data-i18n="cmp_ch"></h3><div class="sub" id="cmp_cs"></div></div>
+        <div class="seg" role="group" id="cmpAcc"></div>
+      </div>
+      <div class="seg wrapseg" role="group" id="cmpMetric" style="align-self:flex-start"></div>
+      <div class="chart tall"><canvas id="chCmp"></canvas></div>
+      <div class="plain" id="pl_cmp"></div>
+    </div>
+  </div>
+</section>
+
+<section id="lista">
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow" data-i18n="ls_eye"></div><h2 data-i18n="ls_h"></h2><p id="ls_p"></p></div></div>
     <div class="kpis" id="kpis2"></div>
@@ -322,7 +355,7 @@ section,.hero{scroll-margin-top:112px}
   </div>
 </section>
 
-<section id="resumen">
+<section id="resumen" class="alt">
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow" data-i18n="sm_eye"></div><h2 data-i18n="sm_h"></h2><p data-i18n="sm_p"></p></div></div>
     <div class="grid">
@@ -332,7 +365,7 @@ section,.hero{scroll-margin-top:112px}
   </div>
 </section>
 
-<section id="region" class="alt">
+<section id="region">
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow" data-i18n="rg_eye"></div><h2 data-i18n="rg_h"></h2><p data-i18n="rg_p"></p></div></div>
     <div class="seg" role="group" id="regs" style="margin-bottom:14px;flex-wrap:wrap"></div>
@@ -344,7 +377,7 @@ section,.hero{scroll-margin-top:112px}
   </div>
 </section>
 
-<section id="metodologia">
+<section id="metodologia" class="alt">
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow" data-i18n="mt_eye"></div><h2 data-i18n="mt_h"></h2><p data-i18n="mt_p"></p></div></div>
     <div class="rules" id="rules"></div>
@@ -385,7 +418,25 @@ section,.hero{scroll-margin-top:112px}
 "use strict";
 /* ---------- Textos: [es, pt, en] ---------- */
 const T={
-nav_pan:["Panorama","Panorama","Overview"],nav_list:["Lista priorizada","Lista priorizada","Prioritized list"],nav_sum:["Resúmenes","Resumos","Summaries"],nav_reg:["Ransomware en las Américas","Ransomware nas Américas","Ransomware in the Americas"],nav_met:["Metodología","Metodologia","Methodology"],
+nav_pan:["Panorama","Panorama","Overview"],nav_cmp:["Comparativo anual","Comparativo anual","Year over year"],
+cmp_eye:["Sección 2","Seção 2","Section 2"],cmp_h:["Comparativo anual","Comparativo anual","Year-over-year comparison"],
+cmp_p:["Cuatro años lado a lado para ver hacia dónde va la tendencia, con la variación frente al año anterior.","Quatro anos lado a lado para ver para onde vai a tendência, com a variação em relação ao ano anterior.","Four years side by side to see where the trend is heading, with the change against the previous year."],
+cmp_ytd:["Mismo período","Mesmo período","Same period"],cmp_full:["Año completo","Ano completo","Full year"],
+cmp_ind:["Indicador","Indicador","Indicator"],cmp_part:["parcial","parcial","partial"],cmp_rng:["{a} a {b}","{a} a {b}","{a} to {b}"],cmp_all:["12 meses","12 meses","12 months"],
+cm_cve:["CVE publicadas","CVE publicadas","CVEs published"],cm_crit:["CVE críticas","CVE críticas","Critical CVEs"],cm_crit_s:["CVSS v3 de 9 o más","CVSS v3 de 9 ou mais","CVSS v3 of 9 or higher"],
+cm_kev:["Entradas al KEV","Entradas no KEV","KEV entries"],cm_kev_s:["explotación confirmada","exploração confirmada","confirmed exploitation"],
+cm_krw:["KEV usadas en ransomware","KEV usadas em ransomware","KEV used in ransomware"],cm_zero:["Entradas de día cero","Entradas de dia zero","Zero-day entries"],cm_zero_s:["explotadas al publicarse o antes","exploradas na publicação ou antes","exploited on or before publication"],
+cm_med:["Mediana de días hasta KEV","Mediana de dias até o KEV","Median days to KEV"],cm_med_s:["menos días es explotación más rápida","menos dias é exploração mais rápida","fewer days means faster exploitation"],
+cm_rw:["Víctimas de ransomware","Vítimas de ransomware","Ransomware victims"],cm_rw_s:["las Américas","Américas","the Americas"],
+cmp_note_ytd:["Mismo período: de enero al último mes completo ({m}) de cada año, para comparar {y} en igualdad de condiciones.","Mesmo período: de janeiro ao último mês completo ({m}) de cada ano, para comparar {y} em igualdade de condições.","Same period: January through the last complete month ({m}) of each year, so {y} is compared like for like."],
+cmp_note_full:["Año completo: {y} va hasta el corte de datos, por eso no muestra variación.","Ano completo: {y} vai até o corte de dados, por isso não mostra variação.","Full year: {y} runs to the data cut, so no change is shown for it."],
+cmp_ch:["Tendencia mes a mes","Tendência mês a mês","Month-by-month trend"],cmp_cs:["Una línea por año. El mes en curso de {y} está incompleto.","Uma linha por ano. O mês em curso de {y} está incompleto.","One line per year. The current month of {y} is incomplete."],
+cmp_acc:["Acumulado","Acumulado","Cumulative"],cmp_mon:["Mensual","Mensal","Monthly"],
+pl_cmp_up:["<b>En pocas palabras:</b> entre enero y {m}, {y} acumula {v} en {k}: {p} más que en el mismo período de {y0}.","<b>Em poucas palavras:</b> entre janeiro e {m}, {y} acumula {v} em {k}: {p} a mais que no mesmo período de {y0}.","<b>In short:</b> from January to {m}, {y} totals {v} for {k}: {p} more than the same period of {y0}."],
+pl_cmp_dn:["<b>En pocas palabras:</b> entre enero y {m}, {y} acumula {v} en {k}: {p} menos que en el mismo período de {y0}.","<b>Em poucas palavras:</b> entre janeiro e {m}, {y} acumula {v} em {k}: {p} a menos que no mesmo período de {y0}.","<b>In short:</b> from January to {m}, {y} totals {v} for {k}: {p} less than the same period of {y0}."],
+cmp_critcav:["Las CVE críticas dependen de que la NVD ya haya asignado el CVSS: en los años recientes hay retraso, así que esa cifra queda subestimada.","As CVE críticas dependem de a NVD já ter atribuído o CVSS: nos anos recentes há atraso, portanto esse número fica subestimado.","Critical CVEs depend on NVD having assigned a CVSS score: recent years have a backlog, so that figure is understated."],
+cmp_rwcav:["En ransomware, parte del crecimiento se debe a que la fuente rastrea hoy más sitios de filtración que en años anteriores.","Em ransomware, parte do crescimento se deve a que a fonte rastreia hoje mais sites de vazamento que em anos anteriores.","For ransomware, part of the growth comes from the source tracking more leak sites today than in earlier years."],
+nav_list:["Lista priorizada","Lista priorizada","Prioritized list"],nav_sum:["Resúmenes","Resumos","Summaries"],nav_reg:["Ransomware en las Américas","Ransomware nas Américas","Ransomware in the Americas"],nav_met:["Metodología","Metodologia","Methodology"],
 hero_eye:["Inteligencia de vulnerabilidades","Inteligência de vulnerabilidades","Vulnerability intelligence"],
 hero_h1:["Qué se está explotando y <b>qué parchear primero</b>","O que está sendo explorado e <b>o que corrigir primeiro</b>","What is being exploited and <b>what to patch first</b>"],
 hero_lead:["Cruce de NVD, CISA KEV, EPSS y SSVC con señales de exploit público. Cada vulnerabilidad recibe una prioridad de P1 a P4 con el motivo a la vista.","Cruzamento de NVD, CISA KEV, EPSS e SSVC com sinais de exploit público. Cada vulnerabilidade recebe uma prioridade de P1 a P4 com o motivo à vista.","NVD, CISA KEV, EPSS and SSVC combined with public exploit signals. Every vulnerability gets a P1 to P4 priority with the reason shown."],
@@ -414,7 +465,7 @@ c_chg_h:["Mayores cambios de EPSS en 7 días","Maiores mudanças de EPSS em 7 di
 c_top_h:["CVE con mayor EPSS","CVE com maior EPSS","Highest EPSS CVEs"],c_top_s:["Las diez con más probabilidad de explotación hoy.","As dez com maior probabilidade de exploração hoje.","The ten most likely to be exploited today."],
 c_last_h:["Últimas entradas al KEV","Últimas entradas no KEV","Latest KEV entries"],c_last_s:["Las diez más recientes. Entran directo a P1.","As dez mais recentes. Entram direto em P1.","The ten most recent. They go straight to P1."],
 pctl:["percentil {p}","percentil {p}","percentile {p}"],added:["alta {d}","inclusão {d}","added {d}"],
-ls_eye:["Sección 2","Seção 2","Section 2"],ls_h:["Lista priorizada","Lista priorizada","Prioritized list"],
+ls_eye:["Sección 3","Seção 3","Section 3"],ls_h:["Lista priorizada","Lista priorizada","Prioritized list"],
 ls_p:["CVE publicadas entre el {a} y el {b} ({n} en total), ordenadas por lo que conviene atender primero.","CVE publicadas entre {a} e {b} ({n} no total), ordenadas pelo que convém tratar primeiro.","CVEs published between {a} and {b} ({n} in total), ordered by what to handle first."],
 k_per:["CVE en el período","CVE no período","CVEs in the period"],k_inkev:["En CISA KEV","No CISA KEV","In CISA KEV"],k_p1:["Prioridad 1","Prioridade 1","Priority 1"],k_p2:["Prioridad 2","Prioridade 2","Priority 2"],k_crit:["CVSS crítico (9 a 10)","CVSS crítico (9 a 10)","Critical CVSS (9 to 10)"],k_x:["Con exploit público","Com exploit público","With public exploit"],
 c_day_h:["Vulnerabilidades por día","Vulnerabilidades por dia","Vulnerabilities per day"],c_day_s:["Apiladas por prioridad con los umbrales actuales.","Empilhadas por prioridade com os limites atuais.","Stacked by priority with the current thresholds."],
@@ -440,16 +491,16 @@ se_A:["activa","ativa","active"],se_P:["con prueba de concepto","com prova de co
 d7:["Cambio de EPSS en 7 días: {d} puntos.","Mudança de EPSS em 7 dias: {d} pontos.","EPSS change in 7 days: {d} points."],
 orig:["Texto original de la fuente (en inglés).","Texto original da fonte (em inglês).","Original source text."],nodesc:["Sin descripción en la fuente.","Sem descrição na fonte.","No description from the source."],
 see_nvd:["Ver en NVD","Ver na NVD","View in NVD"],see_vrx:["Remediar con vRx","Remediar com vRx","Remediate with vRx"],
-sm_eye:["Sección 3","Seção 3","Section 3"],sm_h:["Resúmenes para compartir","Resumos para compartilhar","Summaries to share"],sm_p:["Listos para pegar en un correo o un chat. Usan días completos en UTC.","Prontos para colar em um e-mail ou chat. Usam dias completos em UTC.","Ready to paste into an email or chat. They use full UTC days."],
+sm_eye:["Sección 4","Seção 4","Section 4"],sm_h:["Resúmenes para compartir","Resumos para compartilhar","Summaries to share"],sm_p:["Listos para pegar en un correo o un chat. Usan días completos en UTC.","Prontos para colar em um e-mail ou chat. Usam dias completos em UTC.","Ready to paste into an email or chat. They use full UTC days."],
 sm_d:["Último día completo","Último dia completo","Latest full day"],sm_w:["Últimos 7 días","Últimos 7 dias","Last 7 days"],
 sum_t:["Vulnerabilidades · {a}","Vulnerabilidades · {a}","Vulnerabilities · {a}"],sum_r:["{a} a {b}","{a} a {b}","{a} to {b}"],
 sum_1:["Publicadas en NVD: {n}","Publicadas na NVD: {n}","Published in NVD: {n}"],sum_2:["Críticas (CVSS 9 o más): {n}","Críticas (CVSS 9 ou mais): {n}","Critical (CVSS 9 or higher): {n}"],sum_3:["Nuevas en CISA KEV: {n}","Novas no CISA KEV: {n}","New in CISA KEV: {n}"],sum_4:["Prioridad 1: {a} · Prioridad 2: {b}","Prioridade 1: {a} · Prioridade 2: {b}","Priority 1: {a} · Priority 2: {b}"],sum_5:["Atender primero:","Tratar primeiro:","Handle first:"],sum_6:["Fuente: NVD, CISA KEV, EPSS, SSVC. Corte {d} UTC.","Fonte: NVD, CISA KEV, EPSS, SSVC. Corte {d} UTC.","Source: NVD, CISA KEV, EPSS, SSVC. Cut {d} UTC."],sum_none:["Sin P1 ni P2 en el intervalo.","Sem P1 nem P2 no intervalo.","No P1 or P2 in the interval."],
-rg_eye:["Sección 4","Seção 4","Section 4"],rg_h:["Ransomware en las Américas","Ransomware nas Américas","Ransomware in the Americas"],rg_p:["Organizaciones publicadas en sitios de filtración en {y}, por país. Son conteos de lo que los grupos anuncian, no el total de incidentes.","Organizações publicadas em sites de vazamento em {y}, por país. São contagens do que os grupos anunciam, não o total de incidentes.","Organizations posted on leak sites in {y}, by country. These are counts of what groups announce, not total incidents."],
+rg_eye:["Sección 5","Seção 5","Section 5"],rg_h:["Ransomware en las Américas","Ransomware nas Américas","Ransomware in the Americas"],rg_p:["Organizaciones publicadas en sitios de filtración en {y}, por país. Son conteos de lo que los grupos anuncian, no el total de incidentes.","Organizações publicadas em sites de vazamento em {y}, por país. São contagens do que os grupos anunciam, não o total de incidentes.","Organizations posted on leak sites in {y}, by country. These are counts of what groups announce, not total incidents."],
 rg_all:["Todas las Américas","Todas as Américas","All the Americas"],rg_na:["Norteamérica","América do Norte","North America"],rg_ca:["Centroamérica y el Caribe","América Central e Caribe","Central America and the Caribbean"],rg_sa:["Sudamérica","América do Sul","South America"],
 rg_k1:["Víctimas publicadas en {y}","Vítimas publicadas em {y}","Victims posted in {y}"],rg_k2:["Países con víctimas","Países com vítimas","Countries with victims"],rg_k3:["Grupo más activo","Grupo mais ativo","Most active group"],rg_k4:["Mes con más publicaciones","Mês com mais publicações","Month with most postings"],
 rg_rank:["Víctimas por país","Vítimas por país","Victims by country"],rg_pick:["Pulsa un país para ver su detalle. Pulsa de nuevo para volver a la región.","Toque em um país para ver o detalhe. Toque de novo para voltar à região.","Select a country for its detail. Select again to return to the region."],
 rg_n:["víctimas publicadas","vítimas publicadas","victims posted"],rg_g:["Grupos más activos","Grupos mais ativos","Most active groups"],rg_m:["Publicaciones por mes","Publicações por mês","Postings by month"],rg_no:["Sin víctimas publicadas en el año.","Sem vítimas publicadas no ano.","No victims posted this year."],
-mt_eye:["Sección 5","Seção 5","Section 5"],mt_h:["Metodología","Metodologia","Methodology"],mt_p:["Un árbol de decisión de preguntas de sí o no. La primera respuesta afirmativa define la prioridad.","Uma árvore de decisão de perguntas de sim ou não. A primeira resposta afirmativa define a prioridade.","A decision tree of yes or no questions. The first yes sets the priority."],
+mt_eye:["Sección 6","Seção 6","Section 6"],mt_h:["Metodología","Metodologia","Methodology"],mt_p:["Un árbol de decisión de preguntas de sí o no. La primera respuesta afirmativa define la prioridad.","Uma árvore de decisão de perguntas de sim ou não. A primeira resposta afirmativa define a prioridade.","A decision tree of yes or no questions. The first yes sets the priority."],
 ru1:["Atender ya","Tratar já","Act now"],ru2:["Prioridad alta","Prioridade alta","High priority"],ru3:["Planificada","Planejada","Planned"],ru4:["Rutina","Rotina","Routine"],
 ru1a:["Está en CISA KEV","Está no CISA KEV","Listed in CISA KEV"],ru1b:["SSVC con explotación activa","SSVC com exploração ativa","SSVC with active exploitation"],ru1c:["EPSS igual o mayor al umbral de P1","EPSS igual ou maior que o limite de P1","EPSS at or above the P1 threshold"],
 ru2a:["EPSS igual o mayor al umbral de P2","EPSS igual ou maior que o limite de P2","EPSS at or above the P2 threshold"],ru2b:["CVSS de 9 o más con EPSS de 1 % o más","CVSS de 9 ou mais com EPSS de 1 % ou mais","CVSS 9 or higher with EPSS of 1% or more"],ru2c:["SSVC con prueba de concepto y explotación automatizable","SSVC com prova de conceito e exploração automatizável","SSVC with proof of concept and automatable exploitation"],
@@ -479,7 +530,7 @@ days:["días","dias","days"],entries:["entradas","entradas","entries"]
 };
 const LANGS=["es","pt","en"],LOC={es:"es-CO",pt:"pt-BR",en:"en-US"};
 let lang="es",D=null,charts=[];
-const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null};
+const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=(k,p)=>{let s=(T[k]||[k,k,k])[LANGS.indexOf(lang)];if(p)for(const a in p)s=s.split("{"+a+"}").join(p[a]);return s};
@@ -584,6 +635,7 @@ function drawCharts(){
   drawTteText(qs,qm);
   drawDay();
   renderRegion();
+  renderCmp();
 }
 function drawTteText(qs,qm){$("pl_tte").innerHTML=t("pl_tte",{m:"<b>"+nf(med(qm[qs[qs.length-1]]),1)+"</b>"})}
 function drawDay(){
@@ -670,6 +722,42 @@ function renderSummaries(){
   };
   $("sumD").textContent=build(day(1),day(1),5);$("sumW").textContent=build(day(7),day(1),10);
 }
+/* ---------- Comparativo anual ---------- */
+function cmpData(){
+  const H=D.hist,ys=H.anios.map(String),cur=String(D.anio),K={},KR={},Z={},DY={};
+  ys.forEach(y=>{K[y]=Array(12).fill(0);KR[y]=Array(12).fill(0);Z[y]=Array(12).fill(0);DY[y]=Array.from({length:12},()=>[])});
+  D.kev.forEach(k=>{const y=k[4].slice(0,4);if(!K[y])return;const m=+k[4].slice(5,7)-1;K[y][m]++;if(k[6])KR[y][m]++;if(k[5]){const d=dd(k[5],k[4]);if(d<=0)Z[y][m]++;DY[y][m].push(Math.max(0,d))}});
+  const curM=+D.generado.slice(5,7),lastFull=curM-1;
+  return {ys,cur,curM,lastFull,m:{cve:H.cve,crit:H.crit,kev:K,krw:KR,zero:Z,rw:H.rw},DY};
+}
+function renderCmp(){
+  if(!D.hist){$("comparativo").hidden=true;return}
+  const C=cmpData(),sum=(a,n)=>(a||[]).slice(0,n).reduce((x,y)=>x+y,0);
+  if(C.lastFull<1)S.cmpMode="full";
+  const ytd=S.cmpMode==="ytd",n=ytd?C.lastFull:12,mk2=(id,opts,curV)=>{$(id).innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(curV)===String(v)}">${esc(l)}</button>`).join("")};
+  mk2("cmpMode",(C.lastFull>=1?[["ytd",t("cmp_ytd")]]:[]).concat([["full",t("cmp_full")]]),S.cmpMode);
+  const mname=i=>new Intl.DateTimeFormat(LOC[lang],{timeZone:"UTC",month:"long"}).format(new Date(Date.UTC(2024,i,15)));
+  const rows=[["cve","cm_cve",""],["crit","cm_crit","cm_crit_s"],["kev","cm_kev","cm_kev_s"],["krw","cm_krw",""],["zero","cm_zero","cm_zero_s"],["med","cm_med","cm_med_s"],["rw","cm_rw","cm_rw_s"]];
+  const val=(k,y)=>k==="med"?med(C.DY[y].slice(0,n).flat()):sum(C.m[k][y],n);
+  let h=`<div class="hd">${esc(t("cmp_ind"))}</div>`+C.ys.map(y=>`<div class="hd r${y===C.cur?" cur":""}"><b>${y}</b><span>${esc(ytd?t("cmp_rng",{a:mon("2024-01"),b:mon("2024-"+String(n).padStart(2,"0"))}):(y===C.cur?t("cmp_part"):t("cmp_all")))}</span></div>`).join("");
+  rows.forEach(([k,lb,sb],ri)=>{const last=ri===rows.length-1?" last":"";
+    h+=`<div class="lb${last}"><span>${esc(t(lb))}</span>${sb?`<small>${esc(t(sb))}</small>`:""}</div>`;
+    C.ys.forEach((y,i)=>{const v=val(k,y),pv=i?val(k,C.ys[i-1]):null;let vr="";
+      if(pv!=null&&pv>0&&v!=null&&(ytd||y!==C.cur)){const ch=(v-pv)/pv,bad=k==="med"?ch<0:ch>0;vr=`<span class="var ${Math.abs(ch)<.005?"":bad?"up":"down"}">${ch>0?"▲":ch<0?"▼":"="} ${pc(Math.abs(ch),Math.abs(ch)<.1?1:0)}</span>`}
+      h+=`<div class="r${y===C.cur?" cur":""}${last}"><span class="val">${v==null?"–":nf(v,k==="med"?1:0)}</span>${vr}</div>`})});
+  $("cmpTable").innerHTML=h;
+  $("cmp_note").textContent=(ytd?t("cmp_note_ytd",{m:mname(n-1),y:C.cur}):t("cmp_note_full",{y:C.cur}))+" "+t("cmp_critcav")+" "+t("cmp_rwcav");
+  const mets=[["cve","cm_cve"],["crit","cm_crit"],["kev","cm_kev"],["rw","cm_rw"]];
+  mk2("cmpMetric",mets.map(([k,l])=>[k,t(l)]),S.cmpMetric);
+  mk2("cmpAcc",[["1",t("cmp_acc")],["0",t("cmp_mon")]],S.cmpAcc?"1":"0");
+  $("cmp_cs").textContent=t("cmp_cs",{y:C.cur});
+  const k=S.cmpMetric,y0=C.ys[C.ys.length-2],nn=Math.max(1,C.lastFull),a=sum(C.m[k][C.cur],nn),b=sum(C.m[k][y0],nn);
+  $("pl_cmp").innerHTML=b>0?t(a>=b?"pl_cmp_up":"pl_cmp_dn",{m:mname(nn-1),y:C.cur,y0,v:"<b>"+nf(a)+"</b>",k:esc(t(mets.find(x=>x[0]===k)[1])),p:"<b>"+pc(Math.abs(a-b)/b,1)+"</b>"}):"";
+  const i=charts.findIndex(c=>c.canvas.id==="chCmp");if(i>=0){charts[i].destroy();charts.splice(i,1)}
+  const cols=[css("--p4b"),css("--p3"),css("--accent"),css("--p1")];
+  mk("chCmp",{type:"line",data:{labels:Array.from({length:12},(_,j)=>mon("2024-"+String(j+1).padStart(2,"0"))),datasets:C.ys.map((y,j)=>{let acc=0;const d=(C.m[k][y]||[]).slice(0,y===C.cur?C.curM:12).map(v=>S.cmpAcc?(acc+=v):v);const isC=y===C.cur;return {label:y,data:d,borderColor:cols[j%4],backgroundColor:cols[j%4],borderWidth:isC?3:2,pointRadius:isC?3:0,pointHoverRadius:4,tension:.25}})},
+    options:baseOpts({})});
+}
 const REG={na:["US","CA","MX"],ca:["GT","BZ","SV","HN","NI","CR","PA","CU","DO","HT","JM","TT","BS","BB","AG","DM","GD","KN","LC","VC","PR"],sa:["CO","VE","EC","PE","BO","CL","AR","UY","PY","BR","GY","SR"]};
 function cname(cc){try{return new Intl.DisplayNames([LOC[lang]],{type:"region"}).of(cc)}catch(e){return cc}}
 function regionAgg(ccs){
@@ -747,6 +835,9 @@ bind("bCopy","click",()=>copyText(tableText("\t")));
 bind("bCsv","click",saveCsv);
 bind("heat","click",e=>{const b=e.target.closest("button");if(!b)return;const v={b:+b.dataset.b,s:b.dataset.s};S.hm=S.hm&&S.hm.b===v.b&&S.hm.s===v.s?null:v;S.page=0;renderList();$("tbody").closest(".card").scrollIntoView({block:"nearest"})});
 bind("prods","click",e=>{const b=e.target.closest("button");if(!b)return;S.prod=S.prod===b.dataset.prod?null:b.dataset.prod;S.page=0;renderList()});
+bind("cmpMode","click",e=>{const b=e.target.closest("button");if(b){S.cmpMode=b.dataset.v;renderCmp()}});
+bind("cmpMetric","click",e=>{const b=e.target.closest("button");if(b){S.cmpMetric=b.dataset.v;renderCmp()}});
+bind("cmpAcc","click",e=>{const b=e.target.closest("button");if(b){S.cmpAcc=b.dataset.v==="1";renderCmp()}});
 bind("regs","click",e=>{const b=e.target.closest("button");if(b){S.reg=b.dataset.reg;S.cc=null;renderRegion()}});
 bind("countries","click",e=>{const b=e.target.closest("button");if(b){S.cc=S.cc===b.dataset.cc?null:b.dataset.cc;renderRegion()}});
 const toggleRow=tr=>{S.open=S.open===tr.dataset.id?null:tr.dataset.id;renderTable()};
