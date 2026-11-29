@@ -190,6 +190,18 @@ except Exception as e:
     epss7 = {}
     stats["errors"].append("EPSS 7d: " + str(e))
 
+def epss_ge10_on(days):
+    """Cuántas CVE tenían EPSS de 10 % o más hace N días (None si el archivo no está)."""
+    try:
+        day = (datetime.date.fromisoformat(ep_d) - datetime.timedelta(days=days)).isoformat()
+        rows, _, _ = epss_csv(day)
+        return sum(1 for sc, _ in rows.values() if sc >= 0.1)
+    except Exception as e:
+        stats["errors"].append(f"EPSS -{days}d: {str(e)[:60]}")
+        return None
+e10_d1, e10_d30 = epss_ge10_on(1), epss_ge10_on(30)
+log("  EPSS>=10% ayer", e10_d1, "hace 30 días", e10_d30)
+
 bands = [0, 0, 0, 0]
 for s, _ in epss.values():
     bands[0 if s < 0.01 else 1 if s < 0.1 else 2 if s < 0.5 else 3] += 1
@@ -355,6 +367,8 @@ data = {
     "ssvc": {"consultados": len(cands), "conDatos": sum(1 for v in ssvc_map.values() if v)},
     "exploits": {"nuclei": len(ex_n), "metasploit": len(ex_m), "exploitdb": len(ex_e)},
     "ransomware": rans,
+    "inc": {"cve24": sum(1 for it in items if it["pub"][:19] >= (NOW - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")),
+            "cve30": len(items), "e10_1": e10_d1, "e10_30": e10_d30},
     "hist": {"anios": HIST_YEARS + [YEAR],
              "cve": dict({str(y): hist[str(y)]["cve"] for y in HIST_YEARS}, **{str(YEAR): [cve_por_mes[k] for k in sorted(cve_por_mes)]}),
              "crit": dict({str(y): hist[str(y)]["crit"] for y in HIST_YEARS}, **{str(YEAR): crit_now}),

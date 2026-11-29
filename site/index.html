@@ -93,6 +93,10 @@ section.alt{background:var(--bg2)}
 .kpi .v{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.1}
 .kpi .k{font-size:13px;color:var(--ink2)}
 .kpi.hot .v{color:var(--p1)}
+.kpi .d{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.35;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:500}
+.dl{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.dl:hover{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent-mid)}
+.dl[disabled]{opacity:.5;cursor:default}
 
 .grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;gap:10px}
@@ -525,6 +529,9 @@ pr3_r:["Inteligencia y retorno","Inteligência e retorno","Intelligence and retu
 pr3_a:["Vulnerabilidades, activos y parches correlacionados en una vista","Vulnerabilidades, ativos e correções correlacionados em uma visão","Vulnerabilities, assets and patches correlated in one view"],pr3_b:["ROI calculado con los costos de tu compañía","ROI calculado com os custos da sua empresa","ROI calculated with your company's own costs"],pr3_c:["Cifras para sustentar la inversión ante la dirección","Números para sustentar o investimento perante a diretoria","Figures to back the investment in front of leadership"],
 pr1_e:["Ejecución manual o por políticas automáticas","Execução manual ou por políticas automáticas","Run manually or through automated policies"],pr2_e:["Brechas de configuración frente a los controles CIS","Lacunas de configuração frente aos controles CIS","Configuration gaps against CIS controls"],pr3_e:["Seguimiento del riesgo y del avance en el tiempo","Acompanhamento do risco e do avanço ao longo do tempo","Risk and progress tracked over time"],
 ft_l:["Datos de fuentes públicas. Corte {d} UTC.","Dados de fontes públicas. Corte {d} UTC.","Data from public sources. Cut {d} UTC."],ft_r:["Vicarius · vicarius.io","Vicarius · vicarius.io","Vicarius · vicarius.io"],
+inc_24:["{a} en 24 h","{a} em 24 h","{a} in 24 h"],inc_30:["{a} en 30 días","{a} em 30 dias","{a} in 30 days"],inc_y:["{a} desde ayer","{a} desde ontem","{a} since yesterday"],
+inc_med:["{a} días en los últimos 30 días","{a} dias nos últimos 30 dias","{a} days over the last 30 days"],inc_vs1:["{a} frente a ayer","{a} em relação a ontem","{a} vs yesterday"],inc_vs30:["{a} frente a hace 30 días","{a} em relação a 30 dias atrás","{a} vs 30 days ago"],
+b_img:["↓ Descargar imagen","↓ Baixar imagem","↓ Download image"],img_src:["Fuente: {s} · Corte: {d} UTC","Fonte: {s} · Corte: {d} UTC","Source: {s} · Data cut: {d} UTC"],img_err:["No se pudo generar la imagen.","Não foi possível gerar a imagem.","The image could not be generated."],
 copied:["Copiado","Copiado","Copied"],nocopy:["No se pudo copiar. Selecciona el texto y cópialo.","Não foi possível copiar. Selecione o texto e copie.","Could not copy. Select the text and copy it."],saved:["Archivo generado","Arquivo gerado","File generated"],
 days:["días","dias","days"],entries:["entradas","entradas","entries"]
 };
@@ -649,7 +656,7 @@ function drawDay(){
 }
 
 /* ---------- Render ---------- */
-function kpi(v,k,hot){return `<div class="kpi${hot?" hot":""}"><div class="v num">${esc(v)}</div><div class="k">${esc(k)}</div></div>`}
+function kpi(v,k,hot,d){return `<div class="kpi${hot?" hot":""}"><div class="v num">${esc(v)}</div><div class="k">${esc(k)}</div>${d?`<div class="d">${esc(d)}</div>`:""}</div>`}
 function xtags(f){return (f&1?`<span class="tag x">${t("x_n")}</span> `:"")+(f&2?`<span class="tag x">${t("x_m")}</span> `:"")+(f&4?`<span class="tag x">${t("x_e")}</span> `:"")}
 function nvdLink(id){return `<a class="mono" href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(id)}</a>`}
 function renderStatic(){
@@ -664,7 +671,16 @@ function renderPanorama(){
   const y=String(D.anio),kevY=D.kev.filter(k=>k[4].startsWith(y)),tot=Object.values(D.cvePorMes).reduce((a,b)=>a+b,0);
   const ds=kevY.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))),zero=kevY.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,wk=kevY.filter(k=>k[5]&&dd(k[5],k[4])>0&&dd(k[5],k[4])<=7).length;
   $("chips").innerHTML=`<span class="chip"><span class="dot"></span>${esc(t("chip_cut",{d:dtm(D.generado)}))}</span><span class="chip">${esc(t("chip_epss",{d:dfm(D.epss.fecha)}))}</span><span class="chip">${esc(t("chip_kev",{v:D.kevCatalogo.version}))}</span>${(()=>{const h=Math.floor((Date.now()-Date.parse(D.generado))/36e5);return h>=8?`<span class="chip warn"><span class="dot"></span>${esc(t("chip_old",{h:nf(h)}))}</span>`:`<span class="chip"><span class="dot"></span>${esc(t("chip_auto"))}</span>`})()}`;
-  $("kpis").innerHTML=kpi(nf(tot),t("k_nvd",{y}))+kpi(nf(kevY.length),t("k_kev",{y}),1)+kpi(nf(kevY.filter(k=>k[6]).length),t("k_rw"))+kpi(nf(D.kev.filter(k=>k[5].startsWith(y)).length),t("k_kevy",{y}))+kpi(nf(med(ds),1),t("k_med"))+kpi(nf(zero),t("k_zero"),1)+kpi(nf(D.epss.ge10),t("k_e10"));
+  const cut=D.generado.slice(0,10),back=n=>new Date(Date.parse(cut+"T00:00:00Z")-n*864e5).toISOString().slice(0,10),d1=back(1),d30=back(30),I=D.inc||{};
+  const sg=n=>(n>0?"+":n<0?"−":"±")+nf(Math.abs(n)),k1=D.kev.filter(k=>k[4]>=d1),k30=D.kev.filter(k=>k[4]>=d30),J=a=>a.filter(Boolean).join(" · ");
+  const z30=k30.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,m30=med(k30.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))));
+  $("kpis").innerHTML=kpi(nf(tot),t("k_nvd",{y}),0,I.cve30!=null?J([t("inc_24",{a:sg(I.cve24)}),t("inc_30",{a:sg(I.cve30)})]):"")
+    +kpi(nf(kevY.length),t("k_kev",{y}),1,J([t("inc_y",{a:sg(k1.length)}),t("inc_30",{a:sg(k30.length)})]))
+    +kpi(nf(kevY.filter(k=>k[6]).length),t("k_rw"),0,t("inc_30",{a:sg(k30.filter(k=>k[6]).length)}))
+    +kpi(nf(D.kev.filter(k=>k[5].startsWith(y)).length),t("k_kevy",{y}),0,J([t("inc_y",{a:sg(k1.filter(k=>k[5].startsWith(y)).length)}),t("inc_30",{a:sg(k30.filter(k=>k[5].startsWith(y)).length)})]))
+    +kpi(nf(med(ds),1),t("k_med"),0,m30!=null?t("inc_med",{a:nf(m30,1)}):"")
+    +kpi(nf(zero),t("k_zero"),1,t("inc_30",{a:sg(z30)}))
+    +kpi(nf(D.epss.ge10),t("k_e10"),0,J([I.e10_1!=null?t("inc_vs1",{a:sg(D.epss.ge10-I.e10_1)}):"",I.e10_30!=null?t("inc_vs30",{a:sg(D.epss.ge10-I.e10_30)}):""]));
   $("pl_month").innerHTML=t("pl_month",{n:"<b>"+nf(tot)+"</b>",k:"<b>"+nf(kevY.length)+"</b>",pct:"<b>"+pc(kevY.length/tot,2)+"</b>"});
   $("c_epss_s").textContent=t("c_epss_s",{d:dfm(D.epss.fecha),n:nf(D.epss.total)});
   $("pl_epss").innerHTML=t("pl_epss",{pct:"<b>"+pc(D.epss.bandas[0]/D.epss.total)+"</b>",n:"<b>"+nf(D.epss.ge10)+"</b>"});
@@ -810,6 +826,48 @@ async function saveCsv(){
   try{await downloads.save({filename,data});toast(t("saved"))}
   catch(e){try{await downloads.save({filename,data:new Blob([data],{type:"text/csv"})});toast(t("saved"))}catch(e2){copyText(tableText("\t"))}}
 }
+
+/* ---------- Descargar gráfica como imagen con logo ---------- */
+async function saveBlob(filename,blob){
+  if(downloads){await downloads.save({filename,data:blob});return}
+  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+}
+function wrapText(x,text,maxW){const out=[];let line="";String(text||"").split(/\s+/).forEach(w=>{const tr=line?line+" "+w:w;if(x.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out}
+async function exportChart(btn){
+  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv);if(!chart)return;
+  btn.disabled=true;const old=chart.options.devicePixelRatio;
+  try{
+    let title=(card.querySelector("h3")||{}).textContent||"";if(cv.id==="chCmp"){const on=id=>((document.querySelector("#"+id+' [aria-pressed="true"]')||{}).textContent||"");title+=" · "+on("cmpMetric")+" ("+on("cmpAcc").toLowerCase()+")"}const sub=(card.querySelector(".sub")||{}).textContent||"";
+    const dark=css("--logo-dark")==="block",W=1600,P=64,F=css("--font"),sec=(card.closest("section")||{}).id;
+    const srcs=sec==="region"?"ransomware.live":sec==="comparativo"?"NVD, CISA KEV, ransomware.live":"NVD, CISA KEV, EPSS";
+    // Se captura a un tamaño fijo para que todas las imágenes salgan con la misma proporción y letra legible
+    const box=cv.parentElement,prev=box.style.cssText;
+    box.style.width="760px";box.style.height="400px";chart.options.devicePixelRatio=2.5;chart.resize();
+    const snap=document.createElement("canvas");snap.width=cv.width;snap.height=cv.height;snap.getContext("2d").drawImage(cv,0,0);
+    box.style.cssText=prev;chart.options.devicePixelRatio=old;chart.resize();
+    const cw=W-2*P,chh=Math.round(cw*snap.height/snap.width);
+    const logo=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=dark?"logo-dark.svg":"logo-light.svg"});
+    const m=document.createElement("canvas").getContext("2d");
+    m.font=`600 40px ${F}`;const tl=wrapText(m,title,cw);m.font=`400 25px ${F}`;const sl=wrapText(m,sub,cw);
+    const LH=56,top=P+LH+40,tH=tl.length*50,sH=sl.length?sl.length*34+8:0,H=top+tH+sH+26+chh+34+30+P-10;
+    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    x.fillStyle=css("--surface");x.fillRect(0,0,W,H);
+    x.fillStyle=css("--accent");x.fillRect(0,0,W,8);
+    if(logo)x.drawImage(logo,P,P,Math.round(LH*508/194),LH);
+    x.textBaseline="top";x.fillStyle=css("--ink3");x.font=`500 24px ${F}`;x.textAlign="right";x.fillText("vicarius.io",W-P,P+16);x.textAlign="left";
+    let y=top;x.fillStyle=css("--ink");x.font=`600 40px ${F}`;tl.forEach(l=>{x.fillText(l,P,y);y+=50});
+    if(sl.length){y+=8;x.fillStyle=css("--ink2");x.font=`400 25px ${F}`;sl.forEach(l=>{x.fillText(l,P,y);y+=34})}
+    y+=26;x.drawImage(snap,P,y,cw,chh);y+=chh+34;
+    x.fillStyle=css("--line");x.fillRect(P,y-16,cw,2);
+    x.fillStyle=css("--ink3");x.font=`400 22px ${F}`;x.fillText(t("img_src",{s:srcs,d:dtm(D.generado)}),P,y);
+    const blob=await new Promise(res=>c.toBlob(res,"image/png"));if(!blob)throw new Error("blob");
+    const slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"grafica";
+    await saveBlob(`vicarius-${slug}-${D.generado.slice(0,10)}.png`,blob);toast(t("saved"));
+  }catch(e){toast(t("img_err"))}
+  finally{chart.options.devicePixelRatio=old;chart.resize();btn.disabled=false}
+}
+document.querySelectorAll(".chart").forEach(ch=>{const b=document.createElement("button");b.type="button";b.className="dl";b.dataset.i18n="b_img";ch.after(b)});
+document.addEventListener("click",e=>{const b=e.target.closest(".dl");if(b)exportChart(b)});
 
 /* ---------- Eventos ---------- */
 function setLang(l){lang=l;try{localStorage.setItem("vx_lang",l)}catch(e){}renderAll()}

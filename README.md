@@ -45,6 +45,8 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin cl
 - **Tipografía de marca:** la guía de Vicarius usa Basier Square, que es comercial. Aquí se usa Albert Sans como alternativa libre; para cambiarla basta con cargar Basier Square y ajustar `--font`.
 - **Enlace de demo:** `https://www.vicarius.io/request-a-demo`, usado en el botón final y en cada fila de la tabla.
 - **Reglas de prioridad:** función `prio()` en `index.html`.
+- **Dato incremental de los indicadores:** se arma en `renderPanorama()`; los conteos de 24 horas y de EPSS vienen del bloque `inc` de `data.json`.
+- **Descarga de gráficas como imagen:** función `exportChart()` en `index.html`; añade logo, título, fuente y fecha a un PNG de 1600 px de ancho.
 - **Comparativo anual:** funciones `cmpData()` y `renderCmp()` en `index.html`; los años comparados salen de `HIST_YEARS` en `collect.py`. Al cambiar de año, el recolector calcula solo el año que falte en `historico.json`.
 - **Países de la sección de ransomware:** lista `AMERICAS` en `collect.py` y objeto `REG` en `index.html`.
 
