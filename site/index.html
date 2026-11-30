@@ -94,6 +94,24 @@ section.alt{background:var(--bg2)}
 .kpi .k{font-size:13px;color:var(--ink2)}
 .kpi.hot .v{color:var(--p1)}
 .kpi .d{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.35;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:500}
+.kpi .chp{font-size:12px;font-weight:600;margin-left:8px;letter-spacing:0;vertical-align:middle;white-space:nowrap}
+.kpi .chp.up{color:var(--p1)}.kpi .chp.down{color:var(--ok)}
+.one{font-size:clamp(20px,2.4vw,27px);line-height:1.2;letter-spacing:-.01em}
+.one b{font-weight:600;color:var(--p1);font-size:1.5em;letter-spacing:-.02em}
+.vr{display:grid;grid-template-columns:minmax(84px,30%) 1fr auto;gap:8px;align-items:center;font-size:13.5px}
+.vr .bar{height:10px;border-radius:5px;background:var(--accent-mid)}.vr .bar i{display:block;height:100%;border-radius:5px;background:var(--p1)}
+.vr small{color:var(--ink3);font-variant-numeric:tabular-nums}.vr .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calwrap{overflow-x:auto;padding-bottom:6px}
+.calm{position:relative;height:17px;font-size:11px;color:var(--ink3);min-width:800px}.calm span{position:absolute;top:0}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;min-width:800px}
+.cal i,.callg i{border-radius:3px;background:var(--bg2);border:1px solid var(--line);display:block}
+.cal i.e{visibility:hidden}.cal i.lf{background:transparent;border-style:dashed;opacity:.45}
+.cal i.l1,.callg i.l1{background:color-mix(in srgb,var(--accent) 22%,var(--surface));border-color:transparent}
+.cal i.l2,.callg i.l2{background:color-mix(in srgb,var(--accent) 46%,var(--surface));border-color:transparent}
+.cal i.l3,.callg i.l3{background:color-mix(in srgb,var(--accent) 72%,var(--surface));border-color:transparent}
+.cal i.l4,.callg i.l4{background:var(--accent);border-color:transparent}
+.callg{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink3)}.callg i{width:12px;height:12px}
+.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .dl{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer}
 .dl:hover{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent-mid)}
 .dl[disabled]{opacity:.5;cursor:default}
@@ -290,6 +308,19 @@ section,.hero{scroll-margin-top:112px}
   <div class="wrap">
     <div class="sec-head"><div><div class="eyebrow" data-i18n="pan_eye"></div><h2 data-i18n="pan_h"></h2><p data-i18n="pan_p"></p></div></div>
     <div class="kpis" id="kpis"></div>
+    <div class="sub" id="kpi_note" style="margin:-6px 0 16px;color:var(--ink3);font-size:12.5px"></div>
+    <div class="grid" style="margin-bottom:16px">
+      <div class="card c7"><h3 data-i18n="fn_h"></h3><div class="one" id="fn_one"></div><div class="sub" data-i18n="fn_s"></div><div class="chart" style="height:200px"><canvas id="chFunnel"></canvas></div><div class="plain" id="pl_fn"></div></div>
+      <div class="card c5" id="g-vrate"><h3 data-i18n="vr_h"></h3><div class="sub" id="vr_s"></div><div class="bars" id="vrate"></div><div class="sub" data-i18n="vr_n" style="font-size:12px"></div></div>
+      <div class="card c12" id="calCard">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+          <div><h3 data-i18n="cal_h"></h3><div class="sub" id="cal_s"></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" id="calYear"></div><div class="seg" role="group" id="calLayer"></div></div>
+        </div>
+        <div class="calwrap"><div class="calm" id="calMonths"></div><div class="cal" id="cal"></div></div>
+        <div class="callg"><span data-i18n="cal_less"></span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="cal_more"></span></div>
+      </div>
+    </div>
     <div class="grid">
       <div class="card c7"><h3 data-i18n="c_month_h"></h3><div class="sub" data-i18n="c_month_s"></div><div class="chart"><canvas id="chMonth"></canvas></div><div class="plain" id="pl_month"></div></div>
       <div class="card c5"><h3 data-i18n="c_epss_h"></h3><div class="sub" id="c_epss_s"></div><div class="chart"><canvas id="chEpss"></canvas></div><div class="plain" id="pl_epss"></div></div>
@@ -309,6 +340,7 @@ section,.hero{scroll-margin-top:112px}
       <div class="seg" role="group" id="cmpMode"></div></div>
     <div class="cmpwrap"><div class="cmp" id="cmpTable"></div></div>
     <div class="sub" id="cmp_note" style="margin:10px 0 18px;color:var(--ink3);font-size:13px"></div>
+    <div class="card" style="margin-bottom:16px"><h3 data-i18n="ten_h"></h3><div class="sub" id="ten_s"></div><div class="chart tall"><canvas id="chTen"></canvas></div><div class="plain" id="pl_ten"></div></div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
         <div><h3 data-i18n="cmp_ch"></h3><div class="sub" id="cmp_cs"></div></div>
@@ -427,7 +459,7 @@ cmp_eye:["Sección 2","Seção 2","Section 2"],cmp_h:["Comparativo anual","Compa
 cmp_p:["Cuatro años lado a lado para ver hacia dónde va la tendencia, con la variación frente al año anterior.","Quatro anos lado a lado para ver para onde vai a tendência, com a variação em relação ao ano anterior.","Four years side by side to see where the trend is heading, with the change against the previous year."],
 cmp_ytd:["Mismo período","Mesmo período","Same period"],cmp_full:["Año completo","Ano completo","Full year"],
 cmp_ind:["Indicador","Indicador","Indicator"],cmp_part:["parcial","parcial","partial"],cmp_rng:["{a} a {b}","{a} a {b}","{a} to {b}"],cmp_all:["12 meses","12 meses","12 months"],
-cm_cve:["CVE publicadas","CVE publicadas","CVEs published"],cm_crit:["CVE críticas","CVE críticas","Critical CVEs"],cm_crit_s:["CVSS v3 de 9 o más","CVSS v3 de 9 ou mais","CVSS v3 of 9 or higher"],
+cm_cve:["CVE publicadas","CVE publicadas","CVEs published"],cm_crit:["CVE críticas","CVE críticas","Critical CVEs"],cm_crit_s:["CVSS de 9 o más","CVSS de 9 ou mais","CVSS of 9 or higher"],
 cm_kev:["Entradas al KEV","Entradas no KEV","KEV entries"],cm_kev_s:["explotación confirmada","exploração confirmada","confirmed exploitation"],
 cm_krw:["KEV usadas en ransomware","KEV usadas em ransomware","KEV used in ransomware"],cm_zero:["Entradas de día cero","Entradas de dia zero","Zero-day entries"],cm_zero_s:["explotadas al publicarse o antes","exploradas na publicação ou antes","exploited on or before publication"],
 cm_med:["Mediana de días hasta KEV","Mediana de dias até o KEV","Median days to KEV"],cm_med_s:["menos días es explotación más rápida","menos dias é exploração mais rápida","fewer days means faster exploitation"],
@@ -438,7 +470,7 @@ cmp_ch:["Tendencia mes a mes","Tendência mês a mês","Month-by-month trend"],c
 cmp_acc:["Acumulado","Acumulado","Cumulative"],cmp_mon:["Mensual","Mensal","Monthly"],
 pl_cmp_up:["<b>En pocas palabras:</b> entre enero y {m}, {y} acumula {v} en {k}: {p} más que en el mismo período de {y0}.","<b>Em poucas palavras:</b> entre janeiro e {m}, {y} acumula {v} em {k}: {p} a mais que no mesmo período de {y0}.","<b>In short:</b> from January to {m}, {y} totals {v} for {k}: {p} more than the same period of {y0}."],
 pl_cmp_dn:["<b>En pocas palabras:</b> entre enero y {m}, {y} acumula {v} en {k}: {p} menos que en el mismo período de {y0}.","<b>Em poucas palavras:</b> entre janeiro e {m}, {y} acumula {v} em {k}: {p} a menos que no mesmo período de {y0}.","<b>In short:</b> from January to {m}, {y} totals {v} for {k}: {p} less than the same period of {y0}."],
-cmp_critcav:["Las CVE críticas dependen de que la NVD ya haya asignado el CVSS: en los años recientes hay retraso, así que esa cifra queda subestimada.","As CVE críticas dependem de a NVD já ter atribuído o CVSS: nos anos recentes há atraso, portanto esse número fica subestimado.","Critical CVEs depend on NVD having assigned a CVSS score: recent years have a backlog, so that figure is understated."],
+cmp_critcav:["La severidad usa la puntuación CVSS disponible en cada CVE, de la NVD o del fabricante; las más recientes pueden no tener puntuación todavía.","A severidade usa a pontuação CVSS disponível em cada CVE, da NVD ou do fabricante; as mais recentes podem ainda não ter pontuação.","Severity uses the CVSS score available on each CVE, from NVD or the vendor; the most recent ones may not be scored yet."],
 cmp_rwcav:["En ransomware, parte del crecimiento se debe a que la fuente rastrea hoy más sitios de filtración que en años anteriores.","Em ransomware, parte do crescimento se deve a que a fonte rastreia hoje mais sites de vazamento que em anos anteriores.","For ransomware, part of the growth comes from the source tracking more leak sites today than in earlier years."],
 nav_list:["Lista priorizada","Lista priorizada","Prioritized list"],nav_sum:["Resúmenes","Resumos","Summaries"],nav_reg:["Ransomware en las Américas","Ransomware nas Américas","Ransomware in the Americas"],nav_met:["Metodología","Metodologia","Methodology"],
 hero_eye:["Inteligencia de vulnerabilidades","Inteligência de vulnerabilidades","Vulnerability intelligence"],
@@ -532,12 +564,25 @@ ft_l:["Datos de fuentes públicas. Corte {d} UTC.","Dados de fontes públicas. C
 inc_24:["{a} en 24 h","{a} em 24 h","{a} in 24 h"],inc_30:["{a} en 30 días","{a} em 30 dias","{a} in 30 days"],inc_y:["{a} desde ayer","{a} desde ontem","{a} since yesterday"],
 inc_med:["{a} días en los últimos 30 días","{a} dias nos últimos 30 dias","{a} days over the last 30 days"],inc_vs1:["{a} frente a ayer","{a} em relação a ontem","{a} vs yesterday"],inc_vs30:["{a} frente a hace 30 días","{a} em relação a 30 dias atrás","{a} vs 30 days ago"],
 b_img:["↓ Descargar imagen","↓ Baixar imagem","↓ Download image"],img_src:["Fuente: {s} · Corte: {d} UTC","Fonte: {s} · Corte: {d} UTC","Source: {s} · Data cut: {d} UTC"],img_err:["No se pudo generar la imagen.","Não foi possível gerar a imagem.","The image could not be generated."],
+kpi_note:["▲▼ frente al mismo período de {y}, del 1 de enero a la misma fecha.","▲▼ em relação ao mesmo período de {y}, de 1º de janeiro até a mesma data.","▲▼ versus the same period of {y}, January 1 to the same date."],vs_prev:["Frente al mismo período de {y}","Em relação ao mesmo período de {y}","Versus the same period of {y}"],
+fn_h:["Embudo de explotación","Funil de exploração","Exploitation funnel"],fn_s:["CVE publicadas en el año y cuántas llegan a cada etapa. Escala logarítmica.","CVE publicadas no ano e quantas chegam a cada etapa. Escala logarítmica.","CVEs published this year and how many reach each stage. Logarithmic scale."],
+fn_one:["{n} CVE publicadas en {y} tiene explotación confirmada","{n} CVE publicadas em {y} tem exploração confirmada","{n} CVEs published in {y} has confirmed exploitation"],
+fn_1:["Publicadas","Publicadas","Published"],fn_2:["Con exploit público","Com exploit público","With public exploit"],fn_3:["Explotación confirmada (KEV)","Exploração confirmada (KEV)","Confirmed exploitation (KEV)"],fn_4:["Usadas en ransomware","Usadas em ransomware","Used in ransomware"],
+pl_fn:["<b>En pocas palabras:</b> de {a} CVE publicadas este año, {b} tienen explotación confirmada: el {p}. Exploit público cuenta lo que hay en Nuclei, Metasploit y Exploit-DB.","<b>Em poucas palavras:</b> de {a} CVE publicadas este ano, {b} têm exploração confirmada: {p}. Exploit público conta o que há no Nuclei, Metasploit e Exploit-DB.","<b>In short:</b> of {a} CVEs published this year, {b} have confirmed exploitation: {p}. Public exploit counts what is in Nuclei, Metasploit and Exploit-DB."],
+vr_h:["Tasa de explotación por proveedor","Taxa de exploração por fornecedor","Exploitation rate by vendor"],vr_s:["De las CVE de cada proveedor publicadas desde {y}, cuántas terminaron en KEV.","Das CVE de cada fornecedor publicadas desde {y}, quantas acabaram no KEV.","Of each vendor's CVEs published since {y}, how many ended up in KEV."],
+vr_n:["Proveedores con 100 CVE o más. El proveedor sale del CPE de la NVD o, si aún no lo tiene, del fabricante que publicó la CVE.","Fornecedores com 100 CVE ou mais. O fornecedor vem do CPE da NVD ou, se ainda não houver, do fabricante que publicou a CVE.","Vendors with 100 or more CVEs. The vendor comes from the NVD CPE or, when missing, from the manufacturer that published the CVE."],
+one_in:["1 de cada {n}","1 em cada {n}","1 in {n}"],
+cal_h:["Calendario de llegadas","Calendário de chegadas","Arrivals calendar"],cal_s:["Día más activo: {d}, con {n}.","Dia mais ativo: {d}, com {n}.","Busiest day: {d}, with {n}."],cal_all:["Todas las CVE","Todas as CVE","All CVEs"],cal_kev:["Entradas al KEV","Entradas no KEV","KEV entries"],cal_less:["Menos","Menos","Less"],cal_more:["Más","Mais","More"],
+ten_h:["Diez años de vulnerabilidades","Dez anos de vulnerabilidades","Ten years of vulnerabilities"],ten_s:["CVE publicadas por año y severidad. {y}* va hasta el corte de datos.","CVE publicadas por ano e severidade. {y}* vai até o corte de dados.","CVEs published per year and severity. {y}* runs to the data cut."],
+pl_ten:["<b>En pocas palabras:</b> en {y0} se publicaron {a} vulnerabilidades; en {y} ya van {b}: {x} veces más.","<b>Em poucas palavras:</b> em {y0} foram publicadas {a} vulnerabilidades; em {y} já são {b}: {x} vezes mais.","<b>In short:</b> {a} vulnerabilities were published in {y0}; {y} already has {b}: {x} times more."],
+sv_c:["Crítica","Crítica","Critical"],sv_h:["Alta","Alta","High"],sv_m:["Media","Média","Medium"],sv_l:["Baja","Baixa","Low"],sv_n:["Sin puntuar","Sem pontuação","Unscored"],
+b_csvc:["CSV","CSV","CSV"],b_link:["Enlace","Link","Link"],
 copied:["Copiado","Copiado","Copied"],nocopy:["No se pudo copiar. Selecciona el texto y cópialo.","Não foi possível copiar. Selecione o texto e copie.","Could not copy. Select the text and copy it."],saved:["Archivo generado","Arquivo gerado","File generated"],
 days:["días","dias","days"],entries:["entradas","entradas","entries"]
 };
 const LANGS=["es","pt","en"],LOC={es:"es-CO",pt:"pt-BR",en:"en-US"};
 let lang="es",D=null,charts=[];
-const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true};
+const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true,calYear:"cur",calLayer:"all"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=(k,p)=>{let s=(T[k]||[k,k,k])[LANGS.indexOf(lang)];if(p)for(const a in p)s=s.split("{"+a+"}").join(p[a]);return s};
@@ -639,6 +684,14 @@ function drawCharts(){
     {type:"line",label:t("s_med"),data:qs.map(q=>med(qm[q])),borderColor:INK,backgroundColor:INK,tension:.25,pointRadius:3,borderWidth:2},
     {type:"bar",label:t("s_iqr"),data:qs.map(q=>[qt(qm[q],.25),qt(qm[q],.75)]),backgroundColor:AM,borderRadius:4,maxBarThickness:30}]},
     options:baseOpts({plugins:{legend:{position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:14}},tooltip:{callbacks:{label:c=>c.dataset.type==="bar"?`${c.dataset.label}: ${nf(c.raw[0])} – ${nf(c.raw[1])} ${t("days")}`:`${c.dataset.label}: ${nf(c.raw,1)}`}}}})});
+  if(D.exploits&&D.exploits.anio!=null){const kp=D.kev.filter(k=>k[5].startsWith(y)),fv=[Object.values(D.cvePorMes).reduce((a,b)=>a+b,0),D.exploits.anio,kp.length,kp.filter(k=>k[6]).length];
+    mk("chFunnel",{type:"bar",data:{labels:["fn_1","fn_2","fn_3","fn_4"].map((k,i)=>t(k)+" · "+nf(fv[i])),datasets:[{label:"CVE",data:fv.map(v=>Math.max(v,1)),backgroundColor:[A,P3,P2,P1],borderRadius:6,maxBarThickness:34}]},
+      options:baseOpts({indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{type:"logarithmic",grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?nf(v):""}}},y:{grid:{display:false},border:{color:css("--line")}}}})})}
+  if(D.diez){const T=D.diez,ys=T.anios.map(String),sc=[P4,P3,P2,P1,css("--p4")],ord=[3,2,1,0,4],nm=["sv_l","sv_m","sv_h","sv_c","sv_n"];
+    mk("chTen",{type:"bar",data:{labels:ys.map(v=>v===y?v+"*":v),datasets:ord.map((si,j)=>({label:t(nm[j]),data:ys.map(v=>T.sev[v][si]),backgroundColor:sc[j],borderRadius:2,maxBarThickness:48}))},
+      options:baseOpts({scales:{x:{stacked:true,grid:{display:false},border:{color:css("--line")}},y:{stacked:true,grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>nf(v)}}}})});
+    const a0=T.sev[ys[0]].reduce((x,v)=>x+v,0),b0=T.sev[y].reduce((x,v)=>x+v,0);
+    $("pl_ten").innerHTML=t("pl_ten",{y0:ys[0],a:"<b>"+nf(a0)+"</b>",y,b:"<b>"+nf(b0)+"</b>",x:"<b>"+nf(b0/a0,1)+"</b>"});$("ten_s").textContent=t("ten_s",{y})}
   drawTteText(qs,qm);
   drawDay();
   renderRegion();
@@ -681,6 +734,10 @@ function renderPanorama(){
     +kpi(nf(med(ds),1),t("k_med"),0,m30!=null?t("inc_med",{a:nf(m30,1)}):"")
     +kpi(nf(zero),t("k_zero"),1,t("inc_30",{a:sg(z30)}))
     +kpi(nf(D.epss.ge10),t("k_e10"),0,J([I.e10_1!=null?t("inc_vs1",{a:sg(D.epss.ge10-I.e10_1)}):"",I.e10_30!=null?t("inc_vs30",{a:sg(D.epss.ge10-I.e10_30)}):""]));
+  const py=String(D.anio-1),pk=D.kev.filter(k=>k[4]>=py+"-01-01"&&k[4]<=py+cut.slice(4)),chip=(a,b)=>b>0?`<span class="chp ${a>=b?"up":"down"}" title="${esc(t("vs_prev",{y:py}))}">${a>=b?"▲":"▼"} ${pc(Math.abs(a-b)/b,0)}</span>`:"";
+  const CH=[I.cvePrevYtd?chip(tot,I.cvePrevYtd):"",chip(kevY.length,pk.length),chip(kevY.filter(k=>k[6]).length,pk.filter(k=>k[6]).length),"","",chip(zero,pk.filter(k=>k[5]&&dd(k[5],k[4])<=0).length),""];
+  [...$("kpis").children].forEach((el,i)=>{if(CH[i])el.querySelector(".v").insertAdjacentHTML("beforeend",CH[i])});
+  $("kpi_note").textContent=t("kpi_note",{y:py});
   $("pl_month").innerHTML=t("pl_month",{n:"<b>"+nf(tot)+"</b>",k:"<b>"+nf(kevY.length)+"</b>",pct:"<b>"+pc(kevY.length/tot,2)+"</b>"});
   $("c_epss_s").textContent=t("c_epss_s",{d:dfm(D.epss.fecha),n:nf(D.epss.total)});
   $("pl_epss").innerHTML=t("pl_epss",{pct:"<b>"+pc(D.epss.bandas[0]/D.epss.total)+"</b>",n:"<b>"+nf(D.epss.ge10)+"</b>"});
@@ -737,6 +794,35 @@ function renderSummaries(){
     L.push("",t("sum_6",{d:dtm(D.generado)}));return L.join("\n");
   };
   $("sumD").textContent=build(day(1),day(1),5);$("sumW").textContent=build(day(7),day(1),10);
+}
+/* ---------- Embudo, tasa por proveedor y calendario ---------- */
+function renderExtras(){
+  const y=String(D.anio),tot=Object.values(D.cvePorMes).reduce((a,b)=>a+b,0),kp=D.kev.filter(k=>k[5].startsWith(y));
+  $("fn_one").innerHTML=kp.length?t("fn_one",{n:"<b>"+esc(t("one_in",{n:nf(Math.round(tot/kp.length))}))+"</b>",y}):"";
+  $("pl_fn").innerHTML=t("pl_fn",{a:"<b>"+nf(tot)+"</b>",b:"<b>"+nf(kp.length)+"</b>",p:"<b>"+pc(kp.length/tot,2)+"</b>"});
+  const R=D.vendTasa||[],mx=Math.max(...R.map(r=>r[2]/r[1]),1e-9);
+  $("vr_s").textContent=t("vr_s",{y:D.anio-1});
+  $("vrate").innerHTML=R.slice(0,10).map(r=>`<div class="vr"><span class="nm" title="${esc(r[0])}">${esc(r[0])}</span><span class="bar"><i style="width:${Math.max(3,Math.round(r[2]/r[1]/mx*100))}%"></i></span><span class="num"><b>${esc(t("one_in",{n:nf(Math.round(r[1]/r[2]))}))}</b> <small>${nf(r[2])} / ${nf(r[1])}</small></span></div>`).join("")||'<div class="sub">–</div>';
+  renderCal();
+}
+function renderCal(){
+  const A=D.anual;if(!A||!A.dia){$("calCard").hidden=true;return}
+  const yr=S.calYear==="prev"?D.anio-1:D.anio,seg=(id,o,c)=>{$(id).innerHTML=o.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${c===v}">${esc(l)}</button>`).join("")};
+  seg("calYear",[["cur",String(D.anio)],["prev",String(D.anio-1)]],S.calYear);seg("calLayer",[["all",t("cal_all")],["kev",t("cal_kev")]],S.calLayer);
+  const val={};
+  if(S.calLayer==="kev")D.kev.forEach(k=>{if(k[4].startsWith(String(yr)))val[k[4]]=(val[k[4]]||0)+1});
+  else if(yr===D.anio)Object.entries(A.dia).forEach(([d,a])=>val[d]=a.reduce((x,v)=>x+v,0));
+  else Object.assign(val,D.diaPrev||{});
+  const vs=Object.values(val).filter(v=>v>0).sort((a,b)=>a-b),q=p=>vs.length?vs[Math.min(vs.length-1,Math.floor(vs.length*p))]:0,th=S.calLayer==="kev"?[1,2,3,5]:[1,q(.4),q(.7),q(.9)];
+  const lvl=v=>!v?0:v>=th[3]?4:v>=th[2]?3:v>=th[1]?2:1,cut=D.generado.slice(0,10),first=new Date(Date.UTC(yr,0,1)),off=first.getUTCDay();
+  let h="",mh="",peak=["",0],n=0;
+  for(let i=0;i<off;i++)h+='<i class="e"></i>';
+  for(let d=new Date(first);d.getUTCFullYear()===yr;d.setUTCDate(d.getUTCDate()+1),n++){
+    const k=d.toISOString().slice(0,10),v=val[k]||0;if(v>peak[1])peak=[k,v];
+    if(d.getUTCDate()===1)mh+=`<span style="left:${Math.floor((n+off)/7)*15}px">${esc(mon(k.slice(0,7)))}</span>`;
+    h+=`<i class="${k>cut?"lf":"l"+lvl(v)}" title="${esc(dfm(k,{day:"2-digit",month:"short"}))}: ${nf(v)}"></i>`}
+  $("cal").innerHTML=h;$("calMonths").innerHTML=mh;
+  $("cal_s").textContent=peak[1]?t("cal_s",{d:dfm(peak[0],{day:"numeric",month:"long"}),n:nf(peak[1])}):"";
 }
 /* ---------- Comparativo anual ---------- */
 function cmpData(){
@@ -808,7 +894,7 @@ function renderMethod(){
   $("sources").innerHTML=src.map(([k,d])=>`<div class="card"><h3>${esc(t(k))}</h3><div class="sub">${esc(d)}</div></div>`).join("");
   $("ft_l").textContent=t("ft_l",{d:dtm(D.generado)});
 }
-function renderAll(){renderStatic();if(!D)return;compute();renderPanorama();renderList();renderSummaries();renderMethod();drawCharts()}
+function renderAll(){renderStatic();if(!D)return;compute();renderPanorama();renderExtras();renderList();renderSummaries();renderMethod();drawCharts()}
 function relist(){compute();renderList();renderSummaries();drawDay()}
 
 /* ---------- Exportar ---------- */
@@ -866,8 +952,16 @@ async function exportChart(btn){
   }catch(e){toast(t("img_err"))}
   finally{chart.options.devicePixelRatio=old;chart.resize();btn.disabled=false}
 }
-document.querySelectorAll(".chart").forEach(ch=>{const b=document.createElement("button");b.type="button";b.className="dl";b.dataset.i18n="b_img";ch.after(b)});
-document.addEventListener("click",e=>{const b=e.target.closest(".dl");if(b)exportChart(b)});
+async function exportCsv(btn){
+  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv);if(!chart)return;
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cell=v=>Array.isArray(v)?v.join(" - "):v,ds=chart.data.datasets;
+  const rows=[["",...ds.map(d=>d.label||"")].map(q).join(",")].concat((chart.data.labels||[]).map((l,i)=>[l,...ds.map(d=>cell(d.data[i]))].map(q).join(",")));
+  const title=(card.querySelector("h3")||{}).textContent||"grafica",slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"grafica";
+  try{await saveBlob(`vicarius-${slug}-${D.generado.slice(0,10)}.csv`,new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"}));toast(t("saved"))}catch(e){copyText(rows.join("\n"))}
+}
+document.querySelectorAll(".chart").forEach(ch=>{const card=ch.closest(".card"),cv=ch.querySelector("canvas");if(card&&!card.id)card.id="g-"+cv.id;const w=document.createElement("div");w.className="acts";
+  [["img","b_img"],["csv","b_csvc"],["link","b_link"]].forEach(([a,k])=>{const b=document.createElement("button");b.type="button";b.className="dl";b.dataset.act=a;b.dataset.i18n=k;w.appendChild(b)});ch.after(w)});
+document.addEventListener("click",e=>{const b=e.target.closest(".dl");if(!b)return;const a=b.dataset.act;if(a==="img")exportChart(b);else if(a==="csv")exportCsv(b);else copyText(location.origin+location.pathname+"#"+b.closest(".card").id)});
 
 /* ---------- Eventos ---------- */
 function setLang(l){lang=l;try{localStorage.setItem("vx_lang",l)}catch(e){}renderAll()}
@@ -893,6 +987,8 @@ bind("bCopy","click",()=>copyText(tableText("\t")));
 bind("bCsv","click",saveCsv);
 bind("heat","click",e=>{const b=e.target.closest("button");if(!b)return;const v={b:+b.dataset.b,s:b.dataset.s};S.hm=S.hm&&S.hm.b===v.b&&S.hm.s===v.s?null:v;S.page=0;renderList();$("tbody").closest(".card").scrollIntoView({block:"nearest"})});
 bind("prods","click",e=>{const b=e.target.closest("button");if(!b)return;S.prod=S.prod===b.dataset.prod?null:b.dataset.prod;S.page=0;renderList()});
+bind("calYear","click",e=>{const b=e.target.closest("button");if(b){S.calYear=b.dataset.v;renderCal()}});
+bind("calLayer","click",e=>{const b=e.target.closest("button");if(b){S.calLayer=b.dataset.v;renderCal()}});
 bind("cmpMode","click",e=>{const b=e.target.closest("button");if(b){S.cmpMode=b.dataset.v;renderCmp()}});
 bind("cmpMetric","click",e=>{const b=e.target.closest("button");if(b){S.cmpMetric=b.dataset.v;renderCmp()}});
 bind("cmpAcc","click",e=>{const b=e.target.closest("button");if(b){S.cmpAcc=b.dataset.v==="1";renderCmp()}});
@@ -906,7 +1002,7 @@ document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",(
 /* ---------- Inicio ---------- */
 try{const s=localStorage.getItem("vx_lang");if(LANGS.includes(s))lang=s;else{const n=(navigator.language||"es").slice(0,2).toLowerCase();if(n==="pt"||n==="en")lang=n}}catch(e){}
 renderStatic();
-fetch("data.json?"+Math.floor(Date.now()/6e5)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;$("state").hidden=true;$("app").hidden=false;renderAll()}).catch(()=>{$("state").textContent=t("load_err")});
+fetch("data.json?"+Math.floor(Date.now()/6e5)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{D=j;$("state").hidden=true;$("app").hidden=false;renderAll();if(location.hash.length>1){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),60)}}).catch(()=>{$("state").textContent=t("load_err")});
 if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{if(d){downloads=d;$("bCsv").hidden=false}}).catch(()=>{});
 else $("bCsv").hidden=false;
 </script>

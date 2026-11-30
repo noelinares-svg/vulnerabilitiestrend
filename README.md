@@ -12,7 +12,7 @@ Versión en línea: https://noelinares-svg.github.io/vulnerabilitiestrend/
 | `site/logo-light.svg`, `site/logo-dark.svg` | Logo de Vicarius para tema claro y oscuro |
 | `site/data.json` | Datos. Se genera en cada actualización; no se guarda en el repositorio |
 | `scripts/collect.py` | Recolector: descarga las fuentes y genera `data.json` (Python 3, sin dependencias externas) |
-| `scripts/historico.json` | Conteos mensuales de los años ya cerrados (2023 a 2025) para el comparativo anual; el año en curso se recalcula en cada actualización |
+| `scripts/historico.json` | Años ya cerrados (los nueve anteriores): CVE por mes y severidad; del año anterior guarda además el detalle por día y por proveedor. Se calcula una vez con `HIST_ONLY=1 python scripts/collect.py x.json` |
 | `.github/workflows/actualizar.yml` | Tarea programada: actualiza cada 3 horas y publica en GitHub Pages |
 
 ## Cómo funciona
@@ -48,6 +48,10 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin cl
 - **Dato incremental de los indicadores:** se arma en `renderPanorama()`; los conteos de 24 horas y de EPSS vienen del bloque `inc` de `data.json`.
 - **Descarga de gráficas como imagen:** función `exportChart()` en `index.html`; añade logo, título, fuente y fecha a un PNG de 1600 px de ancho.
 - **Comparativo anual:** funciones `cmpData()` y `renderCmp()` en `index.html`; los años comparados salen de `HIST_YEARS` en `collect.py`. Al cambiar de año, el recolector calcula solo el año que falte en `historico.json`.
+- **Severidad (críticas, altas, etc.):** se cuenta con la puntuación CVSS disponible en cada CVE, de la NVD o del fabricante (función `scan()` en `collect.py`). El filtro `cvssV3Severity` de la NVD solo cuenta las puntuadas por la propia NVD y deja fuera la mayoría.
+- **Año en curso por día:** el recolector lo recorre completo una vez por semana (`FULL=1` lo fuerza) y entre tanto arrastra el dato de la publicación anterior (`data.json` ya publicado, variable `PREV_DATA_URL` o el sitio de GitHub Pages del repositorio); los últimos 30 días se recalculan siempre.
+- **Embudo, tasa por proveedor y calendario:** `renderExtras()` y `renderCal()` en `index.html`; salen de `exploits.anio`, `vendTasa`, `anual` y `diaPrev` en `data.json`.
+- **Exportar por gráfica:** cada gráfica lleva imagen, CSV y enlace directo (`exportChart()`, `exportCsv()`); el enlace usa el `id` de la tarjeta (`#g-<canvas>`).
 - **Países de la sección de ransomware:** lista `AMERICAS` en `collect.py` y objeto `REG` en `index.html`.
 
 ## Fuentes de datos

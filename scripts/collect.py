@@ -32,8 +32,8 @@ def get(url, tries=5, pause=0, binary=False, timeout=120, headers=None):
     raise RuntimeError("fallo " + url)
 
 
-def nvd(params):
-    url = "https://services.nvd.nist.gov/rest/json/cves/2.0?" + params
+def nvd(params, endpoint="cves"):
+    url = f"https://services.nvd.nist.gov/rest/json/{endpoint}/2.0?" + params
     stats["nvd"] += 1
     return json.loads(get(url, pause=0.8 if NVD_KEY else 6.5, timeout=180, headers={"apiKey": NVD_KEY} if NVD_KEY else None))
 
@@ -97,32 +97,99 @@ def month_counts():
     return out
 cve_por_mes = cached("meses.json", month_counts)
 
-# ---------- B2. Histórico anual: los años cerrados se guardan en scripts/historico.json
-log("Histórico anual")
+# ---------- B2. Histórico: severidad por día, contada con la puntuación CVSS disponible en cada CVE
+log("Histórico por año")
 HIST_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "historico.json")
 HIST_YEARS = [YEAR - 3, YEAR - 2, YEAR - 1]
-def month_range(y, m):
-    last = (datetime.date(y + (m == 12), (m % 12) + 1, 1) - datetime.timedelta(days=1)).day
-    return f"pubStartDate={y}-{m:02d}-01T00:00:00.000Z&pubEndDate={y}-{m:02d}-{last}T23:59:59.999Z&resultsPerPage=1&noRejected"
-def year_counts(y, upto=12, extra=""):
-    return [nvd(month_range(y, m) + extra)["totalResults"] for m in range(1, upto + 1)]
-CRIT = "&cvssV3Severity=CRITICAL"
+TEN_YEARS = list(range(YEAR - 9, YEAR))
+norm = lambda x: re.sub(r"[^a-z0-9]", "", str(x).lower())
+KEV_VEND = {}
+for v in kev.values():
+    k = norm(v.get("vendorProject", ""))
+    if len(k) >= 3:
+        KEV_VEND.setdefault(k, v.get("vendorProject"))
+try:
+    SRC = {i: x.get("name", "") for x in nvd("resultsPerPage=1000", "source").get("sources", []) for i in x.get("sourceIdentifiers", [])}
+except Exception as e:
+    SRC = {}
+    stats["errors"].append("NVD sources: " + str(e)[:60])
+_cna = {}
+def vendor_of(c):
+    """Proveedor de la CVE: el del CPE si lo hay; si no, el fabricante que la publicó como CNA."""
+    v = norm(cpe_of(c)[0])
+    if v:
+        return v if v in KEV_VEND else None
+    sid = c.get("sourceIdentifier", "")
+    if sid not in _cna:
+        n = norm(SRC.get(sid) or (sid.split("@")[-1].split(".")[0] if "@" in sid else ""))
+        _cna[sid] = next((k for k in sorted(KEV_VEND, key=len, reverse=True) if len(k) >= 4 and n.startswith(k)), None)
+    return _cna[sid]
+def sev_idx(sc):
+    return 4 if sc is None or sc <= 0 else 0 if sc >= 9 else 1 if sc >= 7 else 2 if sc >= 4 else 3
+def scan(d0, d1):
+    """Recorre las CVE publicadas entre dos fechas (ventanas de 119 días, límite de la NVD)."""
+    rec, cur = {"dia": {}, "vend": {}}, d0
+    while cur <= d1:
+        nxt, start = min(cur + datetime.timedelta(days=118), d1), 0
+        while True:
+            r = nvd(f"pubStartDate={cur}T00:00:00.000Z&pubEndDate={nxt}T23:59:59.999Z&noRejected&resultsPerPage=2000&startIndex={start}")
+            for it in r["vulnerabilities"]:
+                c = it["cve"]
+                rec["dia"].setdefault(c["published"][:10], [0] * 5)[sev_idx(cvss_of(c)[0])] += 1
+                vk = vendor_of(c)
+                if vk:
+                    rec["vend"][vk] = rec["vend"].get(vk, 0) + 1
+            start += r["resultsPerPage"]
+            if start >= r["totalResults"] or not r["vulnerabilities"]:
+                break
+        log("   ", cur, "a", nxt, r["totalResults"])
+        cur = nxt + datetime.timedelta(days=1)
+    return rec
+def to_closed(rec, y, keep_detail):
+    sev = [[0] * 5 for _ in range(12)]
+    for d, a in rec["dia"].items():
+        if d.startswith(str(y)):
+            for i in range(5):
+                sev[int(d[5:7]) - 1][i] += a[i]
+    out = {"cve": [sum(m) for m in sev], "sev": sev}
+    if keep_detail:
+        out["dia"], out["vend"] = rec["dia"], rec["vend"]
+    return out
+
 try:
     hist = json.load(open(HIST_FILE))
 except Exception:
     hist = {}
-hist_changed = False
-for y in HIST_YEARS:
-    if str(y) not in hist:
-        log("  calculando", y)
-        hist[str(y)] = {"cve": year_counts(y), "crit": year_counts(y, extra=CRIT)}
-        hist_changed = True
-if hist_changed:
-    json.dump(hist, open(HIST_FILE, "w"), separators=(",", ":"))
+PREV_URL = os.environ.get("PREV_DATA_URL") or (
+    "https://{0}.github.io/{1}/data.json".format(*os.environ["GITHUB_REPOSITORY"].split("/", 1)) if "/" in os.environ.get("GITHUB_REPOSITORY", "") else "")
+prev = {}
+if PREV_URL and os.environ.get("HIST_ONLY") != "1":
+    try:
+        prev = json.loads(get(PREV_URL + "?" + str(int(time.time())), tries=2))
+    except Exception as e:
+        log("  sin datos previos:", str(e)[:60])
+carried, carried_out = prev.get("cerrados") or {}, {}
+def closed(y):
+    k = str(y)
+    if "sev" in hist.get(k, {}):
+        return hist[k]
+    if "sev" in carried.get(k, {}):
+        carried_out[k] = carried[k]
+        return carried[k]
+    log("  calculando", y)
+    pa = prev.get("anual") or {}
+    rec = {"dia": pa["dia"], "vend": pa.get("vend", {})} if pa.get("anio") == y and pa.get("dia") else scan(datetime.date(y, 1, 1), datetime.date(y, 12, 31))
+    out = to_closed(rec, y, y >= YEAR - 1)
+    if os.environ.get("HIST_ONLY") == "1":
+        hist[k] = out
+        json.dump(hist, open(HIST_FILE, "w"), separators=(",", ":"))
+    else:
+        carried_out[k] = out
+    return out
+CLOSED = {y: closed(y) for y in sorted(set(TEN_YEARS), reverse=True)}
 if os.environ.get("HIST_ONLY") == "1":
-    log("LISTO histórico", {k: sum(v["cve"]) for k, v in hist.items()})
+    log("LISTO histórico", {y: sum(c["cve"]) for y, c in CLOSED.items()})
     sys.exit(0)
-crit_now = cached("crit.json", lambda: year_counts(YEAR, NOW.month, CRIT))
 
 # ---------- C. NVD hasKev (fecha de publicación de cada CVE del KEV)
 log("NVD hasKev")
@@ -163,6 +230,27 @@ def period():
     return {"start": p_start, "end": p_end, "items": out}
 per = cached("periodo.json", period)
 items = per["items"]
+
+# ---------- D2. Año en curso por día: barrido completo semanal; el resto se arrastra de la publicación anterior
+log("Año en curso por día")
+pa = prev.get("anual") or {}
+today = NOW.date()
+fresh = (pa.get("anio") == YEAR and pa.get("dia") and pa.get("completo")
+         and (today - datetime.date.fromisoformat(pa["completo"])).days < 7 and os.environ.get("FULL") != "1")
+if fresh:
+    an_dia, an_vend, an_full = pa["dia"], pa.get("vend", {}), pa["completo"]
+    log("  arrastrado; último barrido completo", an_full)
+else:
+    rec = cached("anual.json", lambda: scan(datetime.date(YEAR, 1, 1), today))
+    an_dia, an_vend, an_full = rec["dia"], rec["vend"], today.isoformat()
+first_full = (NOW - datetime.timedelta(days=PERIOD_DAYS - 1)).date().isoformat()
+recent = {}
+for it in items:
+    d = it["pub"][:10]
+    if d >= first_full:
+        recent.setdefault(d, [0] * 5)[sev_idx(it["cvss"])] += 1
+an_dia = {d: a for d, a in an_dia.items() if d < first_full and d.startswith(str(YEAR))}
+an_dia.update(recent)
 
 # ---------- E. EPSS (volcado de hoy y de hace 7 días)
 log("EPSS")
@@ -319,6 +407,17 @@ log("  países", len(rans), "víctimas", sum(v["n"] for v in rans.values()))
 
 # ---------- I. Ensamblar
 log("Ensamblar")
+# Tasa de explotación por proveedor: CVE publicadas desde el año anterior y cuántas de ellas están en KEV
+v_tot = dict(CLOSED[YEAR - 1].get("vend") or {})
+for k, n in an_vend.items():
+    v_tot[k] = v_tot.get(k, 0) + n
+v_kev = {}
+for c, v in kev.items():
+    if kev_nvd.get(c, {}).get("pub", "") >= f"{YEAR - 1}-01-01":
+        k = norm(v.get("vendorProject", ""))
+        v_kev[k] = v_kev.get(k, 0) + 1
+VEND_ROWS = sorted(([KEV_VEND[k], v_tot[k], v_kev[k]] for k in v_kev if v_tot.get(k, 0) >= 100 and v_kev[k] >= 2 and v_kev[k] <= v_tot[k]),
+                   key=lambda r: -r[2] / r[1])[:12]
 rows, rest_day, rest_sev = [], {}, {}
 for it in items:
     c = it["id"]
@@ -365,14 +464,24 @@ data = {
     "filas": rows,
     "resto": {"porDia": rest_day, "porSev": rest_sev},
     "ssvc": {"consultados": len(cands), "conDatos": sum(1 for v in ssvc_map.values() if v)},
-    "exploits": {"nuclei": len(ex_n), "metasploit": len(ex_m), "exploitdb": len(ex_e)},
+    "exploits": {"nuclei": len(ex_n), "metasploit": len(ex_m), "exploitdb": len(ex_e),
+                 "anio": sum(1 for c in (ex_n | ex_m | ex_e) if c.startswith(f"CVE-{YEAR}-"))},
     "ransomware": rans,
-    "inc": {"cve24": sum(1 for it in items if it["pub"][:19] >= (NOW - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")),
+    "inc": {"cvePrevYtd": sum(sum(a) for d, a in (CLOSED[YEAR - 1].get("dia") or {}).items() if d[5:] <= NOW.strftime("%m-%d")),
+            "cve24": sum(1 for it in items if it["pub"][:19] >= (NOW - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S")),
             "cve30": len(items), "e10_1": e10_d1, "e10_30": e10_d30},
+    "anual": {"anio": YEAR, "completo": an_full, "dia": an_dia, "vend": an_vend},
+    "cerrados": carried_out,
+    "diaPrev": {d: sum(a) for d, a in (CLOSED[YEAR - 1].get("dia") or {}).items()},
     "hist": {"anios": HIST_YEARS + [YEAR],
-             "cve": dict({str(y): hist[str(y)]["cve"] for y in HIST_YEARS}, **{str(YEAR): [cve_por_mes[k] for k in sorted(cve_por_mes)]}),
-             "crit": dict({str(y): hist[str(y)]["crit"] for y in HIST_YEARS}, **{str(YEAR): crit_now}),
+             "cve": dict({str(y): CLOSED[y]["cve"] for y in HIST_YEARS}, **{str(YEAR): [cve_por_mes[k] for k in sorted(cve_por_mes)]}),
+             "crit": dict({str(y): [m[0] for m in CLOSED[y]["sev"]] for y in HIST_YEARS},
+                          **{str(YEAR): [sum(a[0] for d, a in an_dia.items() if d[5:7] == f"{m:02d}") for m in range(1, NOW.month + 1)]}),
              "rw": {y: (v if y != str(YEAR) else v[:NOW.month]) for y, v in rw_hist.items()}},
+    "diez": {"anios": TEN_YEARS + [YEAR],
+             "sev": dict({str(y): [sum(m[i] for m in CLOSED[y]["sev"]) for i in range(5)] for y in TEN_YEARS},
+                         **{str(YEAR): [sum(a[i] for a in an_dia.values()) for i in range(5)]})},
+    "vendTasa": VEND_ROWS,
     "peticionesNvd": stats["nvd"],
     "errores": stats["errors"],
 }
