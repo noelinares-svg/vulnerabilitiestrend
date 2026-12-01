@@ -479,7 +479,7 @@ hero_h1:["Qué se está explotando y <b>qué parchear primero</b>","O que está 
 hero_lead:["Cruce de NVD, CISA KEV, EPSS y SSVC con señales de exploit público. Cada vulnerabilidad recibe una prioridad de P1 a P4 con el motivo a la vista.","Cruzamento de NVD, CISA KEV, EPSS e SSVC com sinais de exploit público. Cada vulnerabilidade recebe uma prioridade de P1 a P4 com o motivo à vista.","NVD, CISA KEV, EPSS and SSVC combined with public exploit signals. Every vulnerability gets a P1 to P4 priority with the reason shown."],
 loading:["Cargando datos…","Carregando dados…","Loading data…"],
 load_err:["No se pudieron cargar los datos. Recarga la página.","Não foi possível carregar os dados. Recarregue a página.","Data could not be loaded. Reload the page."],
-chip_cut:["Corte de datos: {d} UTC","Corte de dados: {d} UTC","Data cut: {d} UTC"],chip_epss:["EPSS del {d}","EPSS de {d}","EPSS for {d}"],chip_kev:["Catálogo KEV {v}","Catálogo KEV {v}","KEV catalog {v}"],chip_auto:["Actualización automática cada 3 horas","Atualização automática a cada 3 horas","Updates automatically every 3 hours"],chip_old:["Datos con {h} horas de antigüedad","Dados com {h} horas de defasagem","Data is {h} hours old"],
+chip_cut:["Corte de datos: {d} UTC{l}","Corte de dados: {d} UTC{l}","Data cut: {d} UTC{l}"],chip_loc:[" · {h} hora local"," · {h} hora local"," · {h} local time"],chip_epss:["EPSS del {d}","EPSS de {d}","EPSS for {d}"],chip_kev:["Catálogo KEV {v}","Catálogo KEV {v}","KEV catalog {v}"],chip_auto:["Actualización automática cada 3 horas","Atualização automática a cada 3 horas","Updates automatically every 3 hours"],chip_old:["Datos con {h} horas de antigüedad","Dados com {h} horas de defasagem","Data is {h} hours old"],
 theme_d:["Tema oscuro","Tema escuro","Dark theme"],theme_l:["Tema claro","Tema claro","Light theme"],
 pan_eye:["Sección 1","Seção 1","Section 1"],pan_h:["Panorama del año","Panorama do ano","The year at a glance"],
 pan_p:["Cómo va {y}: cuánto se publica, cuánto de eso se explota y con qué rapidez.","Como vai {y}: quanto se publica, quanto disso é explorado e com que rapidez.","How {y} is going: how much is published, how much of it gets exploited, and how fast."],
@@ -591,6 +591,8 @@ const t=(k,p)=>{let s=(T[k]||[k,k,k])[LANGS.indexOf(lang)];if(p)for(const a in p
 const nf=(n,d=0)=>new Intl.NumberFormat(LOC[lang],{maximumFractionDigits:d,minimumFractionDigits:d}).format(n);
 const pc=(x,d=1)=>new Intl.NumberFormat(LOC[lang],{style:"percent",maximumFractionDigits:d,minimumFractionDigits:d}).format(x);
 const dfm=(s,o)=>new Intl.DateTimeFormat(LOC[lang],Object.assign({timeZone:"UTC"},o||{day:"2-digit",month:"short",year:"numeric"})).format(new Date(s.length<=10?s+"T00:00:00Z":s));
+const locCut=()=>{const d=new Date(D.generado);if(isNaN(d)||!d.getTimezoneOffset())return "";const same=d.getDate()===d.getUTCDate(),o=same?{hour:"2-digit",minute:"2-digit",hour12:false}:{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false};
+  try{return t("chip_loc",{h:new Intl.DateTimeFormat(LOC[lang],o).format(d)})}catch(e){return ""}};
 const dtm=s=>dfm(s,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 const mon=k=>new Intl.DateTimeFormat(LOC[lang],{timeZone:"UTC",month:"short"}).format(new Date(k+"-15T00:00:00Z"));
 const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -744,7 +746,7 @@ function renderStatic(){
 function renderPanorama(){
   const y=String(D.anio),kevY=D.kev.filter(k=>k[4].startsWith(y)),tot=Object.values(D.cvePorMes).reduce((a,b)=>a+b,0);
   const ds=kevY.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))),zero=kevY.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,wk=kevY.filter(k=>k[5]&&dd(k[5],k[4])>0&&dd(k[5],k[4])<=7).length;
-  $("chips").innerHTML=`<span class="chip"><span class="dot"></span>${esc(t("chip_cut",{d:dtm(D.generado)}))}</span><span class="chip">${esc(t("chip_epss",{d:dfm(D.epss.fecha)}))}</span><span class="chip">${esc(t("chip_kev",{v:D.kevCatalogo.version}))}</span>${(()=>{const h=Math.floor((Date.now()-Date.parse(D.generado))/36e5);return h>=8?`<span class="chip warn"><span class="dot"></span>${esc(t("chip_old",{h:nf(h)}))}</span>`:`<span class="chip"><span class="dot"></span>${esc(t("chip_auto"))}</span>`})()}`;
+  $("chips").innerHTML=`<span class="chip"><span class="dot"></span>${esc(t("chip_cut",{d:dtm(D.generado),l:locCut()}))}</span><span class="chip">${esc(t("chip_epss",{d:dfm(D.epss.fecha)}))}</span><span class="chip">${esc(t("chip_kev",{v:D.kevCatalogo.version}))}</span>${(()=>{const h=Math.floor((Date.now()-Date.parse(D.generado))/36e5);return h>=8?`<span class="chip warn"><span class="dot"></span>${esc(t("chip_old",{h:nf(h)}))}</span>`:`<span class="chip"><span class="dot"></span>${esc(t("chip_auto"))}</span>`})()}`;
   const cut=D.generado.slice(0,10),back=n=>new Date(Date.parse(cut+"T00:00:00Z")-n*864e5).toISOString().slice(0,10),d1=back(1),d30=back(30),I=D.inc||{};
   const sg=n=>(n>0?"+":n<0?"−":"±")+nf(Math.abs(n)),k1=D.kev.filter(k=>k[4]>=d1),k30=D.kev.filter(k=>k[4]>=d30),J=a=>a.filter(Boolean).join(" · ");
   const z30=k30.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,m30=med(k30.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))));
