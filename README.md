@@ -52,6 +52,8 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin cl
 - **Año en curso por día:** el recolector lo recorre completo una vez por semana (`FULL=1` lo fuerza) y entre tanto arrastra el dato de la publicación anterior (`data.json` ya publicado, variable `PREV_DATA_URL` o el sitio de GitHub Pages del repositorio); los últimos 30 días se recalculan siempre.
 - **Embudo, tasa por proveedor y calendario:** `renderExtras()` y `renderCal()` en `index.html`; salen de `exploits.anio`, `vendTasa`, `anual` y `diaPrev` en `data.json`.
 - **Exportar por gráfica:** cada gráfica lleva imagen, CSV y enlace directo (`exportChart()`, `exportCsv()`); el enlace usa el `id` de la tarjeta (`#g-<canvas>`).
+- **CVE por mes:** últimos 12 meses móviles (selector 6/12, `S.mRange`), con la variación frente al mes anterior en la base de cada barra (plugin `varPlugin` en `drawCharts()`); el mes en curso va atenuado y sin variación. Los meses de años anteriores salen de `hist.cve`.
+- **Calendario:** su imagen se dibuja aparte en `calSnap()` porque no es una gráfica de Chart.js.
 - **Países de la sección de ransomware:** lista `AMERICAS` en `collect.py` y objeto `REG` en `index.html`.
 
 ## Fuentes de datos

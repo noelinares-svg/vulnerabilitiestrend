@@ -319,10 +319,11 @@ section,.hero{scroll-margin-top:112px}
         </div>
         <div class="calwrap"><div class="calm" id="calMonths"></div><div class="cal" id="cal"></div></div>
         <div class="callg"><span data-i18n="cal_less"></span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span data-i18n="cal_more"></span></div>
+        <div class="acts"><button type="button" class="dl" data-act="img" data-i18n="b_img"></button><button type="button" class="dl" data-act="csv" data-i18n="b_csvc"></button><button type="button" class="dl" data-act="link" data-i18n="b_link"></button></div>
       </div>
     </div>
     <div class="grid">
-      <div class="card c7"><h3 data-i18n="c_month_h"></h3><div class="sub" data-i18n="c_month_s"></div><div class="chart"><canvas id="chMonth"></canvas></div><div class="plain" id="pl_month"></div></div>
+      <div class="card c7"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start"><div><h3 data-i18n="c_month_h"></h3><div class="sub" data-i18n="c_month_s"></div></div><div class="seg" role="group" id="mRange"></div></div><div class="chart"><canvas id="chMonth"></canvas></div><div class="plain" id="pl_month"></div></div>
       <div class="card c5"><h3 data-i18n="c_epss_h"></h3><div class="sub" id="c_epss_s"></div><div class="chart"><canvas id="chEpss"></canvas></div><div class="plain" id="pl_epss"></div></div>
       <div class="card c7"><h3 data-i18n="c_speed_h"></h3><div class="sub" data-i18n="c_speed_s"></div><div class="chart"><canvas id="chSpeed"></canvas></div><div class="plain" id="pl_speed"></div></div>
       <div class="card c5"><h3 data-i18n="c_vend_h"></h3><div class="sub" data-i18n="c_vend_s"></div><div class="chart"><canvas id="chVend"></canvas></div></div>
@@ -483,9 +484,9 @@ theme_d:["Tema oscuro","Tema escuro","Dark theme"],theme_l:["Tema claro","Tema c
 pan_eye:["Sección 1","Seção 1","Section 1"],pan_h:["Panorama del año","Panorama do ano","The year at a glance"],
 pan_p:["Cómo va {y}: cuánto se publica, cuánto de eso se explota y con qué rapidez.","Como vai {y}: quanto se publica, quanto disso é explorado e com que rapidez.","How {y} is going: how much is published, how much of it gets exploited, and how fast."],
 k_nvd:["CVE publicadas en NVD en {y}","CVE publicadas na NVD em {y}","CVEs published in NVD in {y}"],k_kev:["Agregadas al KEV en {y}","Adicionadas ao KEV em {y}","Added to KEV in {y}"],k_rw:["De ellas, usadas en ransomware","Delas, usadas em ransomware","Of those, used in ransomware"],k_kevy:["CVE de {y} que ya están en KEV","CVE de {y} que já estão no KEV","{y} CVEs already in KEV"],k_med:["Mediana de días de publicación a KEV","Mediana de dias da publicação ao KEV","Median days from publication to KEV"],k_zero:["Entradas al KEV de día cero","Entradas no KEV de dia zero","Zero-day KEV entries"],k_e10:["CVE con EPSS de 10 % o más","CVE com EPSS de 10 % ou mais","CVEs with EPSS of 10% or more"],
-c_month_h:["CVE publicadas por mes","CVE publicadas por mês","CVEs published per month"],c_month_s:["Barras: total en NVD. Línea: entradas nuevas al KEV ese mes.","Barras: total na NVD. Linha: novas entradas no KEV no mês.","Bars: NVD total. Line: new KEV entries that month."],
+c_month_h:["CVE publicadas por mes","CVE publicadas por mês","CVEs published per month"],c_month_s:["Barras: total en NVD, con la variación frente al mes anterior. Línea: entradas nuevas al KEV ese mes.","Barras: total na NVD, com a variação em relação ao mês anterior. Linha: novas entradas no KEV no mês.","Bars: NVD total, with the change versus the previous month. Line: new KEV entries that month."],
 s_nvd:["CVE en NVD","CVE na NVD","CVEs in NVD"],s_kev:["Entradas al KEV","Entradas no KEV","KEV entries"],
-pl_month:["<b>En pocas palabras:</b> este año van {n} CVE y solo {k} entraron al catálogo de explotación activa: {pct} de lo publicado. La lista corta es la que importa.","<b>Em poucas palavras:</b> este ano já são {n} CVE e apenas {k} entraram no catálogo de exploração ativa: {pct} do publicado. A lista curta é a que importa.","<b>In short:</b> {n} CVEs so far this year and only {k} entered the actively exploited catalog: {pct} of what was published. The short list is the one that matters."],
+pl_month:["<b>En pocas palabras:</b> en los últimos {m} meses se publicaron {n} CVE y solo {k} entraron al catálogo de explotación activa: {pct} de lo publicado. La lista corta es la que importa.","<b>Em poucas palavras:</b> nos últimos {m} meses foram publicadas {n} CVE e apenas {k} entraram no catálogo de exploração ativa: {pct} do publicado. A lista curta é a que importa.","<b>In short:</b> {n} CVEs were published in the last {m} months and only {k} entered the actively exploited catalog: {pct} of what was published. The short list is the one that matters."],
 c_epss_h:["Probabilidad de explotación (EPSS)","Probabilidade de exploração (EPSS)","Exploitation probability (EPSS)"],c_epss_s:["Distribución del puntaje del {d} sobre {n} CVE.","Distribuição da pontuação de {d} sobre {n} CVE.","Score distribution for {d} across {n} CVEs."],
 b0:["Menos de 1 %","Menos de 1 %","Under 1%"],b1:["1 % a 10 %","1 % a 10 %","1% to 10%"],b2:["10 % a 50 %","10 % a 50 %","10% to 50%"],b3:["50 % o más","50 % ou mais","50% or more"],
 pl_epss:["<b>En pocas palabras:</b> {pct} de todas las CVE tiene menos de 1 % de probabilidad de ser explotada en 30 días. Solo {n} superan el 10 %.","<b>Em poucas palavras:</b> {pct} de todas as CVE têm menos de 1 % de probabilidade de exploração em 30 dias. Apenas {n} passam de 10 %.","<b>In short:</b> {pct} of all CVEs have under a 1% chance of exploitation in 30 days. Only {n} exceed 10%."],
@@ -576,13 +577,14 @@ cal_h:["Calendario de llegadas","Calendário de chegadas","Arrivals calendar"],c
 ten_h:["Diez años de vulnerabilidades","Dez anos de vulnerabilidades","Ten years of vulnerabilities"],ten_s:["CVE publicadas por año y severidad. {y}* va hasta el corte de datos.","CVE publicadas por ano e severidade. {y}* vai até o corte de dados.","CVEs published per year and severity. {y}* runs to the data cut."],
 pl_ten:["<b>En pocas palabras:</b> en {y0} se publicaron {a} vulnerabilidades; en {y} ya van {b}: {x} veces más.","<b>Em poucas palavras:</b> em {y0} foram publicadas {a} vulnerabilidades; em {y} já são {b}: {x} vezes mais.","<b>In short:</b> {a} vulnerabilities were published in {y0}; {y} already has {b}: {x} times more."],
 sv_c:["Crítica","Crítica","Critical"],sv_h:["Alta","Alta","High"],sv_m:["Media","Média","Medium"],sv_l:["Baja","Baixa","Low"],sv_n:["Sin puntuar","Sem pontuação","Unscored"],
+m_cur:["en curso","em curso","in progress"],m_rng:["{n} meses","{n} meses","{n} months"],m_vs:["CVE: {a} ({p}) frente al mes anterior","CVE: {a} ({p}) em relação ao mês anterior","CVEs: {a} ({p}) versus the previous month"],m_vsk:["KEV: {a} frente al mes anterior","KEV: {a} em relação ao mês anterior","KEV: {a} versus the previous month"],m_var:["Variación","Variação","Change"],m_varp:["Variación %","Variação %","Change %"],cal_day:["Día","Dia","Day"],
 b_csvc:["CSV","CSV","CSV"],b_link:["Enlace","Link","Link"],
 copied:["Copiado","Copiado","Copied"],nocopy:["No se pudo copiar. Selecciona el texto y cópialo.","Não foi possível copiar. Selecione o texto e copie.","Could not copy. Select the text and copy it."],saved:["Archivo generado","Arquivo gerado","File generated"],
 days:["días","dias","days"],entries:["entradas","entradas","entries"]
 };
 const LANGS=["es","pt","en"],LOC={es:"es-CO",pt:"pt-BR",en:"en-US"};
 let lang="es",D=null,charts=[];
-const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true,calYear:"cur",calLayer:"all"};
+const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true,calYear:"cur",calLayer:"all",mRange:12};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=(k,p)=>{let s=(T[k]||[k,k,k])[LANGS.indexOf(lang)];if(p)for(const a in p)s=s.split("{"+a+"}").join(p[a]);return s};
@@ -659,10 +661,29 @@ function drawCharts(){
   const y=String(D.anio),months=Object.keys(D.cvePorMes).sort();
   const kevY=D.kev.filter(k=>k[4].startsWith(y));
   // 1 CVE por mes
-  mk("chMonth",{data:{labels:months.map(mon),datasets:[
-    {type:"line",label:t("s_kev"),data:months.map(m=>kevY.filter(k=>k[4].startsWith(m)).length),borderColor:P1,backgroundColor:P1,yAxisID:"y2",tension:.3,pointRadius:3,borderWidth:2},
-    {type:"bar",label:t("s_nvd"),data:months.map(m=>D.cvePorMes[m]),backgroundColor:A,borderRadius:5,maxBarThickness:36}]},
-    options:baseOpts({scales:{x:{grid:{display:false},border:{color:css("--line")}},y:{grid:{color:css("--line")},border:{display:false},beginAtZero:true,ticks:{callback:v=>nf(v)}},y2:{position:"right",beginAtZero:true,grid:{display:false},border:{display:false},ticks:{color:P1,precision:0}}}})});
+  const dark=css("--logo-dark")==="block",F=css("--font"),last=months[months.length-1],mk12=[],sgn=n=>(n>0?"+":n<0?"−":"±")+nf(Math.abs(n));
+  {let [yy,mm]=last.split("-").map(Number);for(let i=0;i<=S.mRange;i++){mk12.unshift(yy+"-"+String(mm).padStart(2,"0"));if(--mm<1){mm=12;yy--}}}
+  const mval=k=>D.cvePorMes[k]!=null?D.cvePorMes[k]:((D.hist&&D.hist.cve[k.slice(0,4)])||[])[+k.slice(5)-1],kval=k=>D.kev.filter(r=>r[4].startsWith(k)).length;
+  const mAll=mk12.filter((k,i)=>i===0||mval(k)!=null),mShow=mAll.slice(1),nM=mShow.length,mv=mShow.map(mval),mprev=mShow.map((k,i)=>mval(mAll[i])),kv=mShow.map(kval),kprev=mShow.map((k,i)=>kval(mAll[i]));
+  const partial=last===D.generado.slice(0,7),dlt=mv.map((v,i)=>mprev[i]>0&&!(partial&&i===nM-1)?v-mprev[i]:null);
+  const varPlugin={id:"mvar",afterDatasetsDraw(ch){const g=ch.ctx,m=ch.getDatasetMeta(1),ar=ch.chartArea;g.save();g.textAlign="center";
+    m.data.forEach((b,i)=>{const k=mShow[i];
+      if(i>0&&k.endsWith("-01")){const xx=(m.data[i-1].x+b.x)/2;g.save();g.strokeStyle=css("--ink3");g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(xx,ar.top);g.lineTo(xx,ar.bottom);g.stroke();g.setLineDash([]);g.textAlign="left";g.fillStyle=css("--ink3");g.font="600 11px "+F;g.fillText(k.slice(0,4),xx+5,ar.top+11);g.restore()}
+      const cur=partial&&i===nM-1,d=dlt[i];if(!cur&&d==null)return;
+      const l1=cur?t("m_cur"):(d>=0?"▲ ":"▼ ")+Math.abs(Math.round(d/mprev[i]*100))+" %",l2=cur?"":(d>=0?"+":"−")+nf(Math.abs(d)),w=b.width,hh=b.base-b.y,wide=w>=40;
+      g.font="700 "+(wide?10.5:10)+"px "+F;const need=wide?(l2?34:20):g.measureText(l1).width+10,fits=hh>=need;if(!fits&&!cur)return;
+      const yb=fits?b.base:b.y;g.fillStyle=!fits?css("--ink2"):cur?css("--ink"):dark?css("--surface"):"#fff";
+      if(wide){if(l2){g.fillText(l1,b.x,yb-21);g.font="500 9.5px "+F;g.globalAlpha=.85;g.fillText(l2,b.x,yb-8);g.globalAlpha=1}else g.fillText(l1,b.x,yb-8)}
+      else if(w>=13){g.save();g.translate(b.x+3.5,yb-6);g.rotate(-Math.PI/2);g.textAlign="left";g.fillText(l1,0,0);g.restore()}
+    });g.restore()}};
+  const mo=baseOpts({scales:{x:{grid:{display:false},border:{color:css("--line")}},y:{grid:{color:css("--line")},border:{display:false},beginAtZero:true,ticks:{callback:v=>nf(v)}},y2:{position:"right",beginAtZero:true,grid:{display:false},border:{display:false},ticks:{color:P1,precision:0}}}});
+  mo.plugins.tooltip.callbacks.afterBody=it=>{const i=it[0].dataIndex,o=[];if(dlt[i]!=null){o.push(t("m_vs",{a:sgn(dlt[i]),p:(dlt[i]>=0?"+":"−")+pc(Math.abs(dlt[i])/mprev[i],0)}));o.push(t("m_vsk",{a:sgn(kv[i]-kprev[i])}))}return o};
+  const cM=mk("chMonth",{data:{labels:mShow.map(mon),datasets:[
+    {type:"line",label:t("s_kev"),data:kv,borderColor:P1,backgroundColor:P1,yAxisID:"y2",tension:.3,pointRadius:3,borderWidth:2},
+    {type:"bar",label:t("s_nvd"),data:mv,backgroundColor:mv.map((_,i)=>partial&&i===nM-1?AM:A),borderRadius:5,maxBarThickness:64,barPercentage:.95,categoryPercentage:.97}]},options:mo,plugins:[varPlugin]});
+  cM.$rows=mShow;cM.$csv=[{label:t("m_var"),data:dlt},{label:t("m_varp"),data:dlt.map((d,i)=>d==null?null:Math.round(d/mprev[i]*1000)/10)}];
+  $("mRange").innerHTML=[6,12].map(n=>`<button type="button" data-v="${n}" aria-pressed="${S.mRange===n}">${esc(t("m_rng",{n}))}</button>`).join("");
+  {const sn=mv.reduce((a,b)=>a+b,0),sk=kv.reduce((a,b)=>a+b,0);$("pl_month").innerHTML=t("pl_month",{m:nM,n:"<b>"+nf(sn)+"</b>",k:"<b>"+nf(sk)+"</b>",pct:"<b>"+pc(sk/sn,2)+"</b>"})}
   // 2 EPSS
   mk("chEpss",{type:"bar",data:{labels:[t("b0"),t("b1"),t("b2"),t("b3")],datasets:[{label:"CVE",data:D.epss.bandas,backgroundColor:[AM,A,P3,P1],borderRadius:6,maxBarThickness:60}]},
     options:baseOpts({plugins:{legend:{display:false}},scales:{x:{grid:{display:false},border:{color:css("--line")}},y:{type:"logarithmic",grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?nf(v):""}}}}})});
@@ -738,7 +759,6 @@ function renderPanorama(){
   const CH=[I.cvePrevYtd?chip(tot,I.cvePrevYtd):"",chip(kevY.length,pk.length),chip(kevY.filter(k=>k[6]).length,pk.filter(k=>k[6]).length),"","",chip(zero,pk.filter(k=>k[5]&&dd(k[5],k[4])<=0).length),""];
   [...$("kpis").children].forEach((el,i)=>{if(CH[i])el.querySelector(".v").insertAdjacentHTML("beforeend",CH[i])});
   $("kpi_note").textContent=t("kpi_note",{y:py});
-  $("pl_month").innerHTML=t("pl_month",{n:"<b>"+nf(tot)+"</b>",k:"<b>"+nf(kevY.length)+"</b>",pct:"<b>"+pc(kevY.length/tot,2)+"</b>"});
   $("c_epss_s").textContent=t("c_epss_s",{d:dfm(D.epss.fecha),n:nf(D.epss.total)});
   $("pl_epss").innerHTML=t("pl_epss",{pct:"<b>"+pc(D.epss.bandas[0]/D.epss.total)+"</b>",n:"<b>"+nf(D.epss.ge10)+"</b>"});
   $("pl_speed").innerHTML=t("pl_speed",{y,a:"<b>"+nf(zero)+"</b>",b:"<b>"+nf(wk)+"</b>"});
@@ -805,6 +825,18 @@ function renderExtras(){
   $("vrate").innerHTML=R.slice(0,10).map(r=>`<div class="vr"><span class="nm" title="${esc(r[0])}">${esc(r[0])}</span><span class="bar"><i style="width:${Math.max(3,Math.round(r[2]/r[1]/mx*100))}%"></i></span><span class="num"><b>${esc(t("one_in",{n:nf(Math.round(r[1]/r[2]))}))}</b> <small>${nf(r[2])} / ${nf(r[1])}</small></span></div>`).join("")||'<div class="sub">–</div>';
   renderCal();
 }
+let CAL=null;
+const rgb=s=>{s=String(s).trim();if(s[0]==="#"){if(s.length===4)s="#"+[...s.slice(1)].map(c=>c+c).join("");return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16))}return (s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number)};
+function calSnap(){
+  const C=28,G=7,ST=C+G,T=48,cols=Math.ceil((CAL.off+CAL.cells.length)/7),c=document.createElement("canvas");c.width=cols*ST-G;c.height=T+7*ST+62;
+  const x=c.getContext("2d"),F=css("--font"),ac=rgb(css("--accent")),sf=rgb(css("--surface")),mix=p=>`rgb(${ac.map((v,i)=>Math.round(v*p+sf[i]*(1-p))).join(",")})`,col=[css("--bg2"),mix(.22),mix(.46),mix(.72),mix(1)];
+  const rr=(X,Y,f,st)=>{x.beginPath();x.roundRect(X,Y,C,C,6);if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=css("--line");x.lineWidth=2;x.stroke()}};
+  x.textBaseline="top";x.font=`400 26px ${F}`;x.fillStyle=css("--ink3");CAL.months.forEach(m=>x.fillText(m.label,m.col*ST,4));
+  CAL.cells.forEach((d,i)=>{const n=i+CAL.off,X=Math.floor(n/7)*ST,Y=T+(n%7)*ST;if(d.f){x.setLineDash([5,5]);x.globalAlpha=.45;rr(X,Y,null,1);x.globalAlpha=1;x.setLineDash([])}else rr(X,Y,col[d.l],d.l===0)});
+  const ly=T+7*ST+22;x.fillStyle=css("--ink3");x.fillText(t("cal_less"),0,ly);let lx=x.measureText(t("cal_less")).width+14;
+  col.forEach((f,i)=>{rr(lx,ly,f,i===0);lx+=ST});x.fillStyle=css("--ink3");x.fillText(t("cal_more"),lx+7,ly);
+  return c;
+}
 function renderCal(){
   const A=D.anual;if(!A||!A.dia){$("calCard").hidden=true;return}
   const yr=S.calYear==="prev"?D.anio-1:D.anio,seg=(id,o,c)=>{$(id).innerHTML=o.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${c===v}">${esc(l)}</button>`).join("")};
@@ -815,11 +847,11 @@ function renderCal(){
   else Object.assign(val,D.diaPrev||{});
   const vs=Object.values(val).filter(v=>v>0).sort((a,b)=>a-b),q=p=>vs.length?vs[Math.min(vs.length-1,Math.floor(vs.length*p))]:0,th=S.calLayer==="kev"?[1,2,3,5]:[1,q(.4),q(.7),q(.9)];
   const lvl=v=>!v?0:v>=th[3]?4:v>=th[2]?3:v>=th[1]?2:1,cut=D.generado.slice(0,10),first=new Date(Date.UTC(yr,0,1)),off=first.getUTCDay();
-  let h="",mh="",peak=["",0],n=0;
+  let h="",mh="",peak=["",0],n=0;CAL={off,cells:[],months:[]};
   for(let i=0;i<off;i++)h+='<i class="e"></i>';
   for(let d=new Date(first);d.getUTCFullYear()===yr;d.setUTCDate(d.getUTCDate()+1),n++){
     const k=d.toISOString().slice(0,10),v=val[k]||0;if(v>peak[1])peak=[k,v];
-    if(d.getUTCDate()===1)mh+=`<span style="left:${Math.floor((n+off)/7)*15}px">${esc(mon(k.slice(0,7)))}</span>`;
+    if(d.getUTCDate()===1){mh+=`<span style="left:${Math.floor((n+off)/7)*15}px">${esc(mon(k.slice(0,7)))}</span>`;CAL.months.push({col:Math.floor((n+off)/7),label:mon(k.slice(0,7))})}CAL.cells.push({k,v,l:lvl(v),f:k>cut});
     h+=`<i class="${k>cut?"lf":"l"+lvl(v)}" title="${esc(dfm(k,{day:"2-digit",month:"short"}))}: ${nf(v)}"></i>`}
   $("cal").innerHTML=h;$("calMonths").innerHTML=mh;
   $("cal_s").textContent=peak[1]?t("cal_s",{d:dfm(peak[0],{day:"numeric",month:"long"}),n:nf(peak[1])}):"";
@@ -920,28 +952,31 @@ async function saveBlob(filename,blob){
 }
 function wrapText(x,text,maxW){const out=[];let line="";String(text||"").split(/\s+/).forEach(w=>{const tr=line?line+" "+w:w;if(x.measureText(tr).width>maxW&&line){out.push(line);line=w}else line=tr});if(line)out.push(line);return out}
 async function exportChart(btn){
-  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv);if(!chart)return;
-  btn.disabled=true;const old=chart.options.devicePixelRatio;
+  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv),isCal=!!card&&card.id==="calCard";if(!chart&&!(isCal&&CAL))return;
+  btn.disabled=true;const old=chart?chart.options.devicePixelRatio:0,on=id=>((document.querySelector("#"+id+' [aria-pressed="true"]')||{}).textContent||"");
   try{
-    let title=(card.querySelector("h3")||{}).textContent||"";if(cv.id==="chCmp"){const on=id=>((document.querySelector("#"+id+' [aria-pressed="true"]')||{}).textContent||"");title+=" · "+on("cmpMetric")+" ("+on("cmpAcc").toLowerCase()+")"}const sub=(card.querySelector(".sub")||{}).textContent||"";
+    let title=(card.querySelector("h3")||{}).textContent||"";if(isCal)title+=" · "+on("calYear")+" · "+on("calLayer");else if(cv.id==="chCmp")title+=" · "+on("cmpMetric")+" ("+on("cmpAcc").toLowerCase()+")";else if(cv.id==="chMonth")title+=" · "+on("mRange");const sub=(card.querySelector(".sub")||{}).textContent||"";
     const dark=css("--logo-dark")==="block",W=1600,P=64,F=css("--font"),sec=(card.closest("section")||{}).id;
     const srcs=sec==="region"?"ransomware.live":sec==="comparativo"?"NVD, CISA KEV, ransomware.live":"NVD, CISA KEV, EPSS";
     // Se captura a un tamaño fijo para que todas las imágenes salgan con la misma proporción y letra legible
-    const box=cv.parentElement,prev=box.style.cssText;
-    box.style.width="760px";box.style.height="400px";chart.options.devicePixelRatio=2.5;chart.resize();
-    const snap=document.createElement("canvas");snap.width=cv.width;snap.height=cv.height;snap.getContext("2d").drawImage(cv,0,0);
-    box.style.cssText=prev;chart.options.devicePixelRatio=old;chart.resize();
+    let snap;
+    if(isCal)snap=calSnap();
+    else{const box=cv.parentElement,prev=box.style.cssText;
+      box.style.width="760px";box.style.height="400px";chart.options.devicePixelRatio=2.5;chart.resize();
+      snap=document.createElement("canvas");snap.width=cv.width;snap.height=cv.height;snap.getContext("2d").drawImage(cv,0,0);
+      box.style.cssText=prev;chart.options.devicePixelRatio=old;chart.resize()}
     const cw=W-2*P,chh=Math.round(cw*snap.height/snap.width);
     const logo=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=dark?"logo-dark.svg":"logo-light.svg"});
     const m=document.createElement("canvas").getContext("2d");
-    m.font=`600 40px ${F}`;const tl=wrapText(m,title,cw);m.font=`400 25px ${F}`;const sl=wrapText(m,sub,cw);
-    const LH=56,top=P+LH+40,tH=tl.length*50,sH=sl.length?sl.length*34+8:0,H=top+tH+sH+26+chh+34+30+P-10;
+    m.font=`600 40px ${F}`;const tl=wrapText(m,title,cw);m.font=`400 25px ${F}`;const sl=wrapText(m,sub,cw);m.font=`600 36px ${F}`;const hl=wrapText(m,(card.querySelector(".one")||{}).textContent||"",cw),hH=hl.length?hl.length*46+14:0;
+    const LH=56,top=P+LH+40,tH=tl.length*50,sH=sl.length?sl.length*34+8:0,H=top+tH+hH+sH+26+chh+34+30+P-10;
     const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
     x.fillStyle=css("--surface");x.fillRect(0,0,W,H);
     x.fillStyle=css("--accent");x.fillRect(0,0,W,8);
     if(logo)x.drawImage(logo,P,P,Math.round(LH*508/194),LH);
     x.textBaseline="top";x.fillStyle=css("--ink3");x.font=`500 24px ${F}`;x.textAlign="right";x.fillText("vicarius.io",W-P,P+16);x.textAlign="left";
     let y=top;x.fillStyle=css("--ink");x.font=`600 40px ${F}`;tl.forEach(l=>{x.fillText(l,P,y);y+=50});
+    if(hl.length){y+=14;x.fillStyle=css("--p1");x.font=`600 36px ${F}`;hl.forEach(l=>{x.fillText(l,P,y);y+=46})}
     if(sl.length){y+=8;x.fillStyle=css("--ink2");x.font=`400 25px ${F}`;sl.forEach(l=>{x.fillText(l,P,y);y+=34})}
     y+=26;x.drawImage(snap,P,y,cw,chh);y+=chh+34;
     x.fillStyle=css("--line");x.fillRect(P,y-16,cw,2);
@@ -950,12 +985,13 @@ async function exportChart(btn){
     const slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"grafica";
     await saveBlob(`vicarius-${slug}-${D.generado.slice(0,10)}.png`,blob);toast(t("saved"));
   }catch(e){toast(t("img_err"))}
-  finally{chart.options.devicePixelRatio=old;chart.resize();btn.disabled=false}
+  finally{if(chart){chart.options.devicePixelRatio=old;chart.resize()}btn.disabled=false}
 }
 async function exportCsv(btn){
-  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv);if(!chart)return;
-  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cell=v=>Array.isArray(v)?v.join(" - "):v,ds=chart.data.datasets;
-  const rows=[["",...ds.map(d=>d.label||"")].map(q).join(",")].concat((chart.data.labels||[]).map((l,i)=>[l,...ds.map(d=>cell(d.data[i]))].map(q).join(",")));
+  const card=btn.closest(".card"),cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv),isCal=!!card&&card.id==="calCard";if(!chart&&!(isCal&&CAL))return;
+  const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"',cell=v=>Array.isArray(v)?v.join(" - "):v,ds=chart?chart.data.datasets.concat(chart.$csv||[]):[];
+  const rows=isCal?[[t("cal_day"),(document.querySelector('#calLayer [aria-pressed="true"]')||{}).textContent||""].map(q).join(",")].concat(CAL.cells.filter(d=>!d.f).map(d=>[d.k,d.v].map(q).join(",")))
+    :[["",...ds.map(d=>d.label||"")].map(q).join(",")].concat((chart.$rows||chart.data.labels||[]).map((l,i)=>[l,...ds.map(d=>cell(d.data[i]))].map(q).join(",")));
   const title=(card.querySelector("h3")||{}).textContent||"grafica",slug=title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)||"grafica";
   try{await saveBlob(`vicarius-${slug}-${D.generado.slice(0,10)}.csv`,new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"}));toast(t("saved"))}catch(e){copyText(rows.join("\n"))}
 }
@@ -987,6 +1023,7 @@ bind("bCopy","click",()=>copyText(tableText("\t")));
 bind("bCsv","click",saveCsv);
 bind("heat","click",e=>{const b=e.target.closest("button");if(!b)return;const v={b:+b.dataset.b,s:b.dataset.s};S.hm=S.hm&&S.hm.b===v.b&&S.hm.s===v.s?null:v;S.page=0;renderList();$("tbody").closest(".card").scrollIntoView({block:"nearest"})});
 bind("prods","click",e=>{const b=e.target.closest("button");if(!b)return;S.prod=S.prod===b.dataset.prod?null:b.dataset.prod;S.page=0;renderList()});
+bind("mRange","click",e=>{const b=e.target.closest("button");if(b){S.mRange=+b.dataset.v;drawCharts()}});
 bind("calYear","click",e=>{const b=e.target.closest("button");if(b){S.calYear=b.dataset.v;renderCal()}});
 bind("calLayer","click",e=>{const b=e.target.closest("button");if(b){S.calLayer=b.dataset.v;renderCal()}});
 bind("cmpMode","click",e=>{const b=e.target.closest("button");if(b){S.cmpMode=b.dataset.v;renderCmp()}});
