@@ -81,6 +81,7 @@ button,select,input{font:inherit;color:inherit}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--ink2)}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .chip.warn .dot{background:var(--p1)}
+button.chip{font-family:inherit;cursor:pointer;color:var(--ink);font-weight:600}button.chip:hover{border-color:var(--accent)}button.chip:disabled{opacity:.6;cursor:progress}
 
 section{padding:40px 0;border-bottom:1px solid var(--line)}
 section.alt{background:var(--bg2)}
@@ -579,7 +580,7 @@ pl_ten:["<b>En pocas palabras:</b> en {y0} se publicaron {a} vulnerabilidades; e
 sv_c:["Crítica","Crítica","Critical"],sv_h:["Alta","Alta","High"],sv_m:["Media","Média","Medium"],sv_l:["Baja","Baixa","Low"],sv_n:["Sin puntuar","Sem pontuação","Unscored"],
 m_cur:["en curso","em curso","in progress"],m_rng:["{n} meses","{n} meses","{n} months"],m_vs:["CVE: {a} ({p}) frente al mes anterior","CVE: {a} ({p}) em relação ao mês anterior","CVEs: {a} ({p}) versus the previous month"],m_vsk:["KEV: {a} frente al mes anterior","KEV: {a} em relação ao mês anterior","KEV: {a} versus the previous month"],m_var:["Variación","Variação","Change"],m_varp:["Variación %","Variação %","Change %"],cal_day:["Día","Dia","Day"],
 b_csvc:["CSV","CSV","CSV"],b_link:["Enlace","Link","Link"],
-copied:["Copiado","Copiado","Copied"],nocopy:["No se pudo copiar. Selecciona el texto y cópialo.","Não foi possível copiar. Selecione o texto e copie.","Could not copy. Select the text and copy it."],saved:["Archivo generado","Arquivo gerado","File generated"],
+copied:["Copiado","Copiado","Copied"],nocopy:["No se pudo copiar. Selecciona el texto y cópialo.","Não foi possível copiar. Selecione o texto e copie.","Could not copy. Select the text and copy it."],saved:["Archivo generado","Arquivo gerado","File generated"],b_ref:["Actualizar","Atualizar","Refresh"],ref_new:["Datos actualizados","Dados atualizados","Data updated"],ref_same:["Ya tienes los datos más recientes","Você já tem os dados mais recentes","You already have the latest data"],ref_err:["No se pudo revisar; intenta de nuevo","Não foi possível verificar; tente novamente","Could not check; try again"],
 days:["días","dias","days"],entries:["entradas","entradas","entries"]
 };
 const LANGS=["es","pt","en"],LOC={es:"es-CO",pt:"pt-BR",en:"en-US"};
@@ -599,7 +600,7 @@ const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 const qt=(a,q)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*q,lo=Math.floor(i);return s[lo]+(s[Math.min(lo+1,s.length-1)]-s[lo])*(i-lo)};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1800)}
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2600)}
 async function copyText(s){try{await navigator.clipboard.writeText(s);toast(t("copied"))}catch(e){toast(t("nocopy"))}}
 
 /* ---------- Prioridad ---------- */
@@ -746,7 +747,7 @@ function renderStatic(){
 function renderPanorama(){
   const y=String(D.anio),kevY=D.kev.filter(k=>k[4].startsWith(y)),tot=Object.values(D.cvePorMes).reduce((a,b)=>a+b,0);
   const ds=kevY.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))),zero=kevY.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,wk=kevY.filter(k=>k[5]&&dd(k[5],k[4])>0&&dd(k[5],k[4])<=7).length;
-  $("chips").innerHTML=`<span class="chip"><span class="dot"></span>${esc(t("chip_cut",{d:dtm(D.generado),l:locCut()}))}</span><span class="chip">${esc(t("chip_epss",{d:dfm(D.epss.fecha)}))}</span><span class="chip">${esc(t("chip_kev",{v:D.kevCatalogo.version}))}</span>${(()=>{const h=Math.floor((Date.now()-Date.parse(D.generado))/36e5);return h>=8?`<span class="chip warn"><span class="dot"></span>${esc(t("chip_old",{h:nf(h)}))}</span>`:`<span class="chip"><span class="dot"></span>${esc(t("chip_auto"))}</span>`})()}`;
+  $("chips").innerHTML=`<span class="chip"><span class="dot"></span>${esc(t("chip_cut",{d:dtm(D.generado),l:locCut()}))}</span><button type="button" class="chip" id="bRef">↻ ${esc(t("b_ref"))}</button><span class="chip">${esc(t("chip_epss",{d:dfm(D.epss.fecha)}))}</span><span class="chip">${esc(t("chip_kev",{v:D.kevCatalogo.version}))}</span>${(()=>{const h=Math.floor((Date.now()-Date.parse(D.generado))/36e5);return h>=8?`<span class="chip warn"><span class="dot"></span>${esc(t("chip_old",{h:nf(h)}))}</span>`:`<span class="chip"><span class="dot"></span>${esc(t("chip_auto"))}</span>`})()}`;
   const cut=D.generado.slice(0,10),back=n=>new Date(Date.parse(cut+"T00:00:00Z")-n*864e5).toISOString().slice(0,10),d1=back(1),d30=back(30),I=D.inc||{};
   const sg=n=>(n>0?"+":n<0?"−":"±")+nf(Math.abs(n)),k1=D.kev.filter(k=>k[4]>=d1),k30=D.kev.filter(k=>k[4]>=d30),J=a=>a.filter(Boolean).join(" · ");
   const z30=k30.filter(k=>k[5]&&dd(k[5],k[4])<=0).length,m30=med(k30.filter(k=>k[5]).map(k=>Math.max(0,dd(k[5],k[4]))));
@@ -1037,6 +1038,12 @@ const toggleRow=tr=>{S.open=S.open===tr.dataset.id?null:tr.dataset.id;renderTabl
 bind("tbody","click",e=>{if(e.target.closest("a"))return;const tr=e.target.closest("tr.r");if(tr)toggleRow(tr)});
 bind("tbody","keydown",e=>{if(e.key==="Enter"||e.key===" "){const tr=e.target.closest("tr.r");if(tr){e.preventDefault();toggleRow(tr)}}});
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText($(b.dataset.copy).textContent)));
+
+async function refreshData(b){b.disabled=true;
+  try{const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);const j=await r.json();
+    if(j.generado>D.generado){D=j;renderAll();toast(t("ref_new"))}else{toast(t("ref_same"));b.disabled=false}}
+  catch(e){toast(t("ref_err"));b.disabled=false}}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("#bRef");if(b)refreshData(b)});
 
 /* ---------- Inicio ---------- */
 try{const s=localStorage.getItem("vx_lang");if(LANGS.includes(s))lang=s;else{const n=(navigator.language||"es").slice(0,2).toLowerCase();if(n==="pt"||n==="en")lang=n}}catch(e){}

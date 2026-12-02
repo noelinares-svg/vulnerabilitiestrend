@@ -13,7 +13,7 @@ Versión en línea: https://noelinares-svg.github.io/vulnerabilitiestrend/
 | `site/data.json` | Datos. Se genera en cada actualización; no se guarda en el repositorio |
 | `scripts/collect.py` | Recolector: descarga las fuentes y genera `data.json` (Python 3, sin dependencias externas) |
 | `scripts/historico.json` | Años ya cerrados (los nueve anteriores): CVE por mes y severidad; del año anterior guarda además el detalle por día y por proveedor. Se calcula una vez con `HIST_ONLY=1 python scripts/collect.py x.json` |
-| `.github/workflows/actualizar.yml` | Tarea programada: actualiza cada 3 horas y publica en GitHub Pages |
+| `.github/workflows/actualizar.yml` | Tarea programada: actualiza cada hora y publica en GitHub Pages |
 
 ## Cómo funciona
 

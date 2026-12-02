@@ -2,7 +2,7 @@ name: Actualizar datos y publicar
 
 on:
   schedule:
-    - cron: "17 */3 * * *"   # cada 3 horas (UTC)
+    - cron: "43 * * * *"   # cada hora (UTC); GitHub puede retrasar o saltarse corridas
   workflow_dispatch:          # botón "Run workflow" para actualizar a demanda
   push:
     branches: [main]
