@@ -13,7 +13,8 @@ Versión en línea: https://noelinares-svg.github.io/vulnerabilitiestrend/
 | `site/data.json` | Datos. Se genera en cada actualización; no se guarda en el repositorio |
 | `scripts/collect.py` | Recolector: descarga las fuentes y genera `data.json` (Python 3, sin dependencias externas) |
 | `scripts/historico.json` | Años ya cerrados (los nueve anteriores): CVE por mes y severidad; del año anterior guarda además el detalle por día y por proveedor. Se calcula una vez con `HIST_ONLY=1 python scripts/collect.py x.json` |
-| `.github/workflows/actualizar.yml` | Tarea programada: actualiza cada hora y publica en GitHub Pages |
+| `.github/workflows/actualizar.yml` | Recolecta, publica en GitHub Pages y ordena la siguiente corrida para una hora después (se relanza sola) |
+| `.github/workflows/vigia.yml` | Respaldo programado: reinicia la cadena de `actualizar.yml` si se detuvo |
 
 ## Cómo funciona
 
@@ -34,6 +35,9 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin cl
 
 - **Archivos a publicar:** el contenido de `site/` más un `data.json` actualizado.
 - **Actualización de datos:** programar `collect.py` cada 3 horas (cron, GitHub Actions u otro) y publicar el `data.json` resultante junto al sitio.
+- **Cómo se actualiza hoy en GitHub:** la programación de GitHub (`schedule`) retrasa u omite corridas, así que `actualizar.yml` no depende de ella: cada corrida, al terminar, espera hasta completar la hora y ordena la siguiente con el permiso interno de la propia tarea (jobs `siguiente` y `respaldo`). Si existe una corrida más nueva en curso, la anterior no ordena nada, de modo que nunca hay dos cadenas. `vigia.yml` y cualquier cambio en `main` reinician la cadena si se detiene. Para detenerla: Actions > "Actualizar datos y publicar" > Disable workflow.
+- **Espera sin usar máquina (opcional):** en Settings > Environments > `espera`, activar "Wait timer" con 50 minutos. Con ese ajuste GitHub retiene el job de relevo sin ocupar una máquina; sin él, la espera ocurre en la máquina del job.
+- **Probar un relevo:** `gh workflow run actualizar.yml -f espera_min=3` ordena la siguiente corrida a los 3 minutos del inicio (o al terminar de publicar, si tarda más).
 - **Clave de la NVD (opcional):** variable de entorno `NVD_API_KEY`. Es gratuita y acelera la recolección. No va dentro del código.
 - **Integración:** como página propia o dentro de un `iframe`. El archivo no depende de ningún framework.
 - **Dependencias externas en el navegador:** Chart.js 4.4.1 (cdnjs) y las fuentes Albert Sans y JetBrains Mono (Google Fonts). Se pueden alojar localmente.

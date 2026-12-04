@@ -1,0 +1,32 @@
+name: Vigía de la actualización
+
+# Respaldo de actualizar.yml: si la cadena de actualización se detuvo, la reinicia.
+# GitHub ejecuta esta programación cuando puede (retrasa u omite corridas); por eso es
+# solo un respaldo y no el mecanismo principal.
+
+on:
+  schedule:
+    - cron: "43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Reiniciar la cadena si está detenida
+        run: |
+          vivas=$(gh run list --workflow actualizar.yml --limit 30 --json status \
+            --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$vivas" -gt 0 ]; then
+            echo "La cadena está viva: $vivas corrida(s) en curso."
+          else
+            echo "No hay corridas en curso; se reinicia la cadena."
+            gh workflow run actualizar.yml --ref main
+          fi

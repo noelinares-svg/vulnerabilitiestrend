@@ -1,9 +1,17 @@
 name: Actualizar datos y publicar
 
+# La actualización se relanza sola: cada corrida, al terminar, deja ordenada la siguiente
+# (job "siguiente"). Así no depende de la programación de GitHub, que retrasa u omite corridas.
+# Si la cadena se detiene, vigia.yml la reinicia; cualquier cambio en main también.
+# Para detenerla: Actions > este flujo > "Disable workflow".
+
 on:
-  schedule:
-    - cron: "43 * * * *"   # cada hora (UTC); GitHub puede retrasar o saltarse corridas
-  workflow_dispatch:          # botón "Run workflow" para actualizar a demanda
+  workflow_dispatch:
+    inputs:
+      espera_min:
+        description: "Minutos desde el inicio de la corrida hasta ordenar la siguiente (1 a 120)"
+        required: false
+        default: "60"
   push:
     branches: [main]
 
@@ -11,19 +19,58 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write      # permite que la corrida ordene la siguiente
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
+env:
+  # Relevo: espera hasta INICIO + ESPERA_MIN y ordena la siguiente corrida,
+  # salvo que ya exista una más nueva en curso (esa continúa la cadena; nunca hay dos).
+  RELEVO: |
+    nuevas() {
+      gh run list --workflow actualizar.yml --limit 30 --json databaseId,status \
+        --jq "[.[] | select(.databaseId > ${GITHUB_RUN_ID} and .status != \"completed\")] | length"
+    }
+    case "${ESPERA_MIN:-}" in ''|*[!0-9]*) ESPERA_MIN=60 ;; esac
+    if [ "$ESPERA_MIN" -lt 1 ] || [ "$ESPERA_MIN" -gt 120 ]; then ESPERA_MIN=60; fi
+    case "${INICIO:-}" in ''|*[!0-9]*) INICIO=$(date +%s) ;; esac
+    objetivo=$(( INICIO + ESPERA_MIN * 60 ))
+    echo "Relevo previsto para las $(date -u -d "@$objetivo" +%H:%M) UTC."
+    while :; do
+      n=$(nuevas) || n=0
+      if [ "${n:-0}" -gt 0 ]; then
+        echo "Hay una corrida más nueva en curso; ella continúa la cadena."
+        exit 0
+      fi
+      resto=$(( objetivo - $(date +%s) ))
+      if [ "$resto" -le 0 ]; then break; fi
+      if [ "$resto" -gt 300 ]; then resto=300; fi
+      sleep "$resto"
+    done
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+      if gh workflow run actualizar.yml --ref main; then
+        echo "Siguiente corrida ordenada."
+        exit 0
+      fi
+      echo "No se pudo ordenar la siguiente corrida (intento $i de 12)."
+      sleep 120
+    done
+    echo "::error::No se pudo ordenar la siguiente corrida."
+    exit 1
 
 jobs:
   publicar:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+    outputs:
+      inicio: ${{ steps.inicio.outputs.t }}
     steps:
+      - id: inicio
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
@@ -38,3 +85,44 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+        continue-on-error: true     # a veces GitHub aún no encuentra el archivo recién subido
+      - name: Pausa antes de reintentar la publicación
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        name: Reintentar la publicación
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+
+  siguiente:
+    name: Ordenar la siguiente corrida
+    needs: publicar
+    if: ${{ !cancelled() }}        # también si la recolección o la publicación fallan
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    # Si en Settings > Environments > espera se activa "Wait timer" (50 min), GitHub retiene
+    # este job sin usar máquina; si no, la espera ocurre en la máquina del job.
+    environment: espera
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INICIO: ${{ needs.publicar.outputs.inicio }}
+      ESPERA_MIN: ${{ inputs.espera_min || '60' }}
+    steps:
+      - name: Esperar y ordenar la siguiente corrida
+        run: bash -c "$RELEVO"
+
+  respaldo:
+    name: Segundo relevo (solo si el primero falla)
+    needs: [publicar, siguiente]
+    if: ${{ !cancelled() && needs.siguiente.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      INICIO: ${{ needs.publicar.outputs.inicio }}
+      ESPERA_MIN: ${{ inputs.espera_min || '60' }}
+    steps:
+      - name: Esperar y ordenar la siguiente corrida
+        run: bash -c "$RELEVO"
