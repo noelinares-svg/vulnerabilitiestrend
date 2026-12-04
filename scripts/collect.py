@@ -2,6 +2,7 @@
 """Recolecta NVD, CISA KEV, EPSS, SSVC y señales de exploit público y genera data.json."""
 import json, time, urllib.request, urllib.parse, urllib.error, gzip, csv, io, datetime, sys, os, re
 from concurrent.futures import ThreadPoolExecutor
+from prioridad import prio_py
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "data.json"
 CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
@@ -60,12 +61,92 @@ def cvss_of(cve):
     return None, ""
 
 
-def desc_of(cve, lang, n=150):
+def clip(t, n):
+    """Recorta sin partir palabras y termina en puntos suspensivos."""
+    t = " ".join(str(t or "").split())
+    if len(t) <= n:
+        return t
+    c = t[: n - 1]
+    if " " in c[n // 2:]:
+        c = c[: c.rfind(" ")]
+    return c.rstrip(" ,;:.-(") + "…"
+
+
+def desc_of(cve, lang, n=220):
     for d in cve.get("descriptions", []):
         if d.get("lang") == lang:
-            t = " ".join(d.get("value", "").split())
-            return t if len(t) <= n else t[: n - 1].rstrip() + "…"
+            return clip(d.get("value", ""), n)
     return ""
+
+
+SIGLAS = set("ibm sap hp hpe aws php ios sql api sdk vpn ssl tls dns nas erp crm cms os ui ai ip pdf xml iot wan lan nfs smb ftp ssh rdp vm ms bmc emc zte tp lg amd gnu jdk jre cpu gpu usb wp qts qnap sma asa fmc ise nx ucs dsm pan gpl xss csv url uri http https esxi ad dc lts se ee ce mq aix rhel sles ims".split())
+MINUS = set("of for and the de by to in on a an with".split())
+
+
+FIJOS = {"macos": "macOS", "ios": "iOS", "ipados": "iPadOS", "watchos": "watchOS", "tvos": "tvOS", "visionos": "visionOS",
+         "wordpress": "WordPress", "github": "GitHub", "gitlab": "GitLab", "sharepoint": "SharePoint", "vmware": "VMware",
+         "sonicwall": "SonicWall", "fortios": "FortiOS", "fortiweb": "FortiWeb", "fortimanager": "FortiManager",
+         "fortiproxy": "FortiProxy", "javascript": "JavaScript", "mysql": "MySQL", "postgresql": "PostgreSQL",
+         "openssl": "OpenSSL", "openssh": "OpenSSH", "woocommerce": "WooCommerce", "phpmyadmin": "phpMyAdmin",
+         "pytorch": "PyTorch", "nodejs": "Node.js", "node.js": "Node.js", "onedrive": "OneDrive", "powershell": "PowerShell",
+         "youtube": "YouTube", "linkedin": "LinkedIn", "openai": "OpenAI", "esxi": "ESXi", "vcenter": "vCenter"}
+
+
+def pretty(s):
+    """Nombre legible a partir de un valor CPE: sin guiones bajos ni escapes y con mayúscula inicial."""
+    s = re.sub(r"\\(.)", r"\1", str(s or "")).replace("_", " ").strip()
+    out = []
+    for i, w in enumerate(s.split()):
+        parts = []
+        for part in re.split(r"([-,/()])", w):
+            if part in FIJOS:
+                part = FIJOS[part]
+            elif part.isalpha() and part.islower():
+                part = part.upper() if part in SIGLAS else part if (part in MINUS and i) else part.capitalize()
+            elif part.isalnum() and part.islower() and not part.isdigit() and sum(ch.isalpha() for ch in part) <= 3:
+                part = part.upper()          # modelos y siglas con números: ax50, db2, r7000
+            parts.append(part)
+        out.append("".join(parts))
+    return " ".join(out)
+
+
+def prod_name(v, p):
+    """Proveedor y producto legibles, sin repetir el proveedor al inicio del producto."""
+    pv, pp = pretty(v), pretty(p)
+    while pv and pp.lower().startswith(pv.lower() + " "):
+        pp = pp[len(pv) + 1:]
+    return pv, pp
+
+
+def det_of(cve):
+    """Detalle para la ficha: CWE, versiones afectadas y enlace al aviso o parche del fabricante."""
+    cw = []
+    for w in cve.get("weaknesses", []) or []:
+        for d in w.get("description", []):
+            v = d.get("value", "")
+            if v.startswith("CWE-") and v not in cw:
+                cw.append(v)
+    vers = []
+    for cfg in cve.get("configurations", []) or []:
+        for node in cfg.get("nodes", []):
+            for m in node.get("cpeMatch", []):
+                p = m.get("criteria", "").split(":")
+                if not m.get("vulnerable") or len(p) < 7:
+                    continue
+                rng = [sym + " " + m[k] for k, sym in (("versionStartIncluding", "≥"), ("versionStartExcluding", ">"),
+                                                       ("versionEndIncluding", "≤"), ("versionEndExcluding", "<")) if m.get(k)]
+                if not rng and p[5] not in ("*", "-", ""):
+                    rng = [p[5] + ("" if p[6] in ("*", "-", "") else " " + p[6])]
+                t = pretty(p[4]) + (" " + ", ".join(rng) if rng else "")
+                if t not in vers:
+                    vers.append(t)
+    ver = "; ".join(vers[:5]) + (f"; +{len(vers) - 5}" if len(vers) > 5 else "")
+    adv = ""
+    for want in ("Vendor Advisory", "Patch", "Mitigation"):
+        adv = next((r.get("url", "") for r in cve.get("references", []) or [] if want in (r.get("tags") or [])), "")
+        if adv:
+            break
+    return [cw[:4], clip(ver, 260), adv if len(adv) <= 300 else ""]
 
 
 def cpe_of(cve):
@@ -201,13 +282,13 @@ def has_kev():
             c = it["cve"]
             sc, sev = cvss_of(c)
             out[c["id"]] = {"pub": c["published"][:10], "cvss": sc, "sev": sev,
-                            "en": desc_of(c, "en"), "es": desc_of(c, "es")}
+                            "en": desc_of(c, "en"), "es": desc_of(c, "es"), "det": det_of(c)}
         start += r["resultsPerPage"]
         log("  ", start, "/", r["totalResults"])
         if start >= r["totalResults"] or not r["vulnerabilities"]:
             break
     return out
-kev_nvd = cached("haskev.json", has_kev)
+kev_nvd = cached("haskev2.json", has_kev)
 
 # ---------- D. NVD período (últimos 30 días)
 log("NVD período")
@@ -220,15 +301,15 @@ def period():
         for it in r["vulnerabilities"]:
             c = it["cve"]
             sc, sev = cvss_of(c)
-            v, p = cpe_of(c)
+            v, p = prod_name(*cpe_of(c))
             out.append({"id": c["id"], "pub": c["published"], "cvss": sc, "sev": sev, "v": v, "p": p,
-                        "en": desc_of(c, "en"), "es": desc_of(c, "es"), "st": c.get("vulnStatus", "")})
+                        "en": desc_of(c, "en"), "es": desc_of(c, "es"), "st": c.get("vulnStatus", ""), "det": det_of(c)})
         start += r["resultsPerPage"]
         log("  ", start, "/", r["totalResults"])
         if start >= r["totalResults"] or not r["vulnerabilities"]:
             break
     return {"start": p_start, "end": p_end, "items": out}
-per = cached("periodo.json", period)
+per = cached("periodo2.json", period)
 items = per["items"]
 
 # ---------- D2. Año en curso por día: barrido completo semanal; el resto se arrastra de la publicación anterior
@@ -293,7 +374,10 @@ log("  EPSS>=10% ayer", e10_d1, "hace 30 días", e10_d30)
 bands = [0, 0, 0, 0]
 for s, _ in epss.values():
     bands[0 if s < 0.01 else 1 if s < 0.1 else 2 if s < 0.5 else 3] += 1
-top = sorted(epss.items(), key=lambda kv: -kv[1][0])[:25]
+# Mayor EPSS entre las CVE recientes: las del año en curso por identificador (y el anterior en enero y febrero)
+TOP_YEARS = [str(YEAR)] + ([str(YEAR - 1)] if NOW.month <= 2 else [])
+top = sorted(((c, v) for c, v in epss.items() if c[4:8] in TOP_YEARS), key=lambda kv: -kv[1][0])[:25]
+epss_alto = sorted([c, round(s, 4), round(p, 4)] for c, (s, p) in epss.items() if s >= 0.1)
 chg = []
 if epss7:
     for c, (s, p) in epss.items():
@@ -390,7 +474,7 @@ for cc in AMERICAS:
     if arr is None:
         stats["errors"].append("ransomware.live " + cc)
         continue
-    by_m, groups, n = {}, {}, 0
+    by_m, groups, sect, n = {}, {}, {}, 0
     for v in arr if isinstance(arr, list) else []:
         d = str(v.get("attackdate") or v.get("discovered") or v.get("published") or "")[:10]
         if d[:4] in rw_hist and d[5:7].isdigit() and 1 <= int(d[5:7]) <= 12:
@@ -401,7 +485,11 @@ for cc in AMERICAS:
         by_m[d[:7]] = by_m.get(d[:7], 0) + 1
         g = str(v.get("group") or v.get("group_name") or "?").lower()
         groups[g] = groups.get(g, 0) + 1
-    rans[cc] = {"n": n, "m": by_m, "g": sorted(groups.items(), key=lambda kv: -kv[1])}
+        sc = " ".join(str(v.get("activity") or v.get("sector") or "").split())
+        if sc and sc.lower() not in ("not found", "unknown", "n/a", "none", "other", "-"):
+            sect[sc] = sect.get(sc, 0) + 1
+    rans[cc] = {"n": n, "m": by_m, "g": sorted(groups.items(), key=lambda kv: -kv[1]),
+                "s": sorted(sect.items(), key=lambda kv: -kv[1])[:8]}
     time.sleep(0.8)
 log("  países", len(rans), "víctimas", sum(v["n"] for v in rans.values()))
 
@@ -418,7 +506,7 @@ for c, v in kev.items():
         v_kev[k] = v_kev.get(k, 0) + 1
 VEND_ROWS = sorted(([KEV_VEND[k], v_tot[k], v_kev[k]] for k in v_kev if v_tot.get(k, 0) >= 100 and v_kev[k] >= 2 and v_kev[k] <= v_tot[k]),
                    key=lambda r: -r[2] / r[1])[:12]
-rows, rest_day, rest_sev = [], {}, {}
+rows, rest_day, rest_sev, det_f, P_DEF = [], {}, {}, {}, {}
 for it in items:
     c = it["id"]
     e, pc = epss.get(c, (None, None))
@@ -434,34 +522,80 @@ for it in items:
     rows.append([c, it["pub"][:16], it["cvss"], it["sev"],
                  None if e is None else round(e, 5), None if pc is None else round(pc, 4),
                  1 if isk else 0, 1 if isk and kev[c].get("knownRansomwareCampaignUse") == "Known" else 0,
-                 it["v"], it["p"], it["en"], it["es"] if it["es"] != it["en"] else "",
+                 it["v"], it["p"], "", "",
                  ssvc_map.get(c, ""), xflag(c),
                  None if (e is None or old is None) else round(e - old[0], 4)])
+    det_f[c] = [it["en"], it["es"] if it["es"] != it["en"] else ""] + (it.get("det") or [[], "", ""])
+    P_DEF[c] = prio_py(e, it["cvss"], isk, ssvc_map.get(c, ""), pc)[0]
 
-kev_rows = []
+kev_rows, det_k = [], {}
 for c, v in kev.items():
     n = kev_nvd.get(c, {})
     e = epss.get(c, (None, None))[0]
-    kev_rows.append([c, v.get("vendorProject", ""), v.get("product", ""), v.get("vulnerabilityName", "")[:90],
+    kev_rows.append([c, v.get("vendorProject", ""), v.get("product", ""), clip(v.get("vulnerabilityName", ""), 90),
                      v.get("dateAdded", ""), n.get("pub", ""), 1 if v.get("knownRansomwareCampaignUse") == "Known" else 0,
-                     n.get("cvss"), None if e is None else round(e, 4), xflag(c)])
+                     n.get("cvss"), None if e is None else round(e, 4), xflag(c), v.get("dueDate", "")])
+    url = next((u for u in re.findall(r"https?://[^\s;,]+", v.get("notes", "") or "") if "nvd.nist.gov" not in u), "")
+    cw = [x for x in (v.get("cwes") or []) if str(x).startswith("CWE-")][:4]
+    d = n.get("det") or [[], "", ""]
+    det_k[c] = [clip(v.get("requiredAction", ""), 260), url if len(url) <= 300 else "", cw or d[0],
+                clip(v.get("shortDescription", ""), 300), d[1], d[2], n.get("en", ""), n.get("es", "") if n.get("es") != n.get("en") else ""]
 kev_rows.sort(key=lambda r: r[4])
+
+# Cifras del día con los umbrales por defecto (franja "Hoy", vista previa y contenido sin JavaScript)
+h24 = (NOW - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M")
+ayer = (NOW.date() - datetime.timedelta(days=1)).isoformat()
+HOY = {"p1": sum(1 for r in rows if P_DEF[r[0]] == 1), "p1_24": sum(1 for r in rows if P_DEF[r[0]] == 1 and r[1] >= h24),
+       "p2": sum(1 for r in rows if P_DEF[r[0]] == 2), "kev24": sum(1 for v in kev.values() if v.get("dateAdded", "") >= ayer)}
+
+# Validación de la priorización: se anota la primera prioridad (P2 o P3) de cada CVE sin explotación confirmada
+# y después se cuenta cuántas terminaron en KEV. El registro se arrastra en validacion.json entre corridas.
+pv = {}
+if PREV_URL:
+    try:
+        pv = json.loads(get(PREV_URL.rsplit("/", 1)[0] + "/validacion.json?" + str(int(time.time())), tries=1))
+    except Exception as e:
+        log("  sin validación previa:", str(e)[:60])
+mes = NOW.strftime("%Y-%m")
+v_act, v_ant = pv.get("actual"), pv.get("anterior")
+if not v_act or v_act.get("mes") != mes:
+    v_ant = v_act or v_ant
+    v_act = {"mes": mes, "desde": NOW.strftime("%Y-%m-%d"), "p": {}}
+for r in rows:
+    if not r[6] and P_DEF[r[0]] in (2, 3) and r[0] not in v_act["p"]:
+        v_act["p"][r[0]] = P_DEF[r[0]]
+def v_res(v):
+    if not v:
+        return None
+    p = v["p"]
+    return {"mes": v["mes"], "desde": v.get("desde", ""), "p2": sum(1 for x in p.values() if x == 2), "p3": sum(1 for x in p.values() if x == 3),
+            "kev2": sum(1 for c, x in p.items() if x == 2 and c in kev), "kev3": sum(1 for c, x in p.items() if x == 3 and c in kev)}
+VALID = {"actual": v_res(v_act), "anterior": v_res(v_ant)}
 
 top_rows = []
 for c, (s, p) in top:
     top_rows.append([c, round(s, 4), round(p, 4), 1 if c in kev else 0, xflag(c)])
 
+# Severidad del año en curso: sale del barrido por día (semanal más los últimos 30 días). Su total puede diferir
+# en unas pocas CVE del conteo mensual de este corte; la diferencia se aplica a la categoría más numerosa
+# para que las dos cifras del sitio coincidan.
+SEV_CUR = [sum(a[i] for a in an_dia.values()) for i in range(5)]
+_dif = sum(cve_por_mes.values()) - sum(SEV_CUR)
+if _dif:
+    _j = max(range(5), key=lambda i: SEV_CUR[i])
+    SEV_CUR[_j] = max(0, SEV_CUR[_j] + _dif)
 data = {
-    "version": 1,
+    "version": 2,
     "generado": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"),
     "anio": YEAR,
     "periodo": {"desde": per["start"], "hasta": per["end"], "dias": PERIOD_DAYS, "total": len(items)},
     "cvePorMes": cve_por_mes,
     "kevCatalogo": {"version": kev_raw.get("catalogVersion"), "fecha": kev_raw.get("dateReleased"), "total": len(kev)},
-    "epss": {"fecha": ep_d, "modelo": epss_model, "total": len(epss), "bandas": bands, "top": top_rows,
+    "epss": {"fecha": ep_d, "modelo": epss_model, "total": len(epss), "bandas": bands, "top": top_rows, "topAnios": TOP_YEARS,
              "cambios": [[c, a, b, 1 if c in kev else 0] for c, a, b in chg], "ge10": bands[2] + bands[3]},
     "kev": kev_rows,
-    "filas": rows,
+    "hoy": HOY,
+    "validacion": VALID,
     "resto": {"porDia": rest_day, "porSev": rest_sev},
     "ssvc": {"consultados": len(cands), "conDatos": sum(1 for v in ssvc_map.values() if v)},
     "exploits": {"nuclei": len(ex_n), "metasploit": len(ex_m), "exploitdb": len(ex_e),
@@ -480,10 +614,32 @@ data = {
              "rw": {y: (v if y != str(YEAR) else v[:NOW.month]) for y, v in rw_hist.items()}},
     "diez": {"anios": TEN_YEARS + [YEAR],
              "sev": dict({str(y): [sum(m[i] for m in CLOSED[y]["sev"]) for i in range(5)] for y in TEN_YEARS},
-                         **{str(YEAR): [sum(a[i] for a in an_dia.values()) for i in range(5)]})},
+                         **{str(YEAR): SEV_CUR})},
     "vendTasa": VEND_ROWS,
     "peticionesNvd": stats["nvd"],
     "errores": stats["errors"],
 }
-json.dump(data, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+DIR = os.path.dirname(os.path.abspath(OUT))
+def dump(name, obj):
+    path = OUT if name is None else os.path.join(DIR, name)
+    json.dump(obj, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+    return os.path.getsize(path)
+GEN = data["generado"]
+PARTES = 32
+def parte(c):
+    """Parte de detalle/ en la que va una CVE: su número módulo 32 (la misma regla está en app.js y build.py)."""
+    return int(re.sub(r"\D", "", c.split("-")[-1]) or 0) % PARTES
+def dump_det():
+    os.makedirs(os.path.join(DIR, "detalle"), exist_ok=True)
+    tot = 0
+    for i in range(PARTES):
+        tot += dump(f"detalle/{i:02d}.json", {"generado": GEN, "f": {c: v for c, v in det_f.items() if parte(c) == i},
+                                              "k": {c: v for c, v in det_k.items() if parte(c) == i}})
+    return tot
+sizes = {"data": dump(None, data),                                        # resumen: primera pantalla y gráficos
+         "filas": dump("filas.json", {"generado": GEN, "filas": rows}),    # lista priorizada del período
+         "detalle": dump_det(),                                             # ficha de cada CVE, por partes y bajo demanda
+         "epss_alto": dump("epss_alto.json", {"generado": GEN, "fecha": ep_d, "umbral": 0.1, "cve": epss_alto}),  # búsqueda histórica
+         "validacion": dump("validacion.json", {"generado": GEN, "actual": v_act, "anterior": v_ant})}
+log("  archivos", sizes)
 log("LISTO", OUT, os.path.getsize(OUT), "bytes; filas", len(rows), "kev", len(kev_rows), "errores", stats["errors"])

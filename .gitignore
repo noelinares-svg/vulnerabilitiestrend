@@ -1,3 +1,8 @@
 site/data.json
+site/filas.json
+site/detalle/
+site/epss_alto.json
+site/validacion.json
+_site/
 scripts/cache/
 __pycache__/

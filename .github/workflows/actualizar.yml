@@ -79,10 +79,14 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: python scripts/collect.py site/data.json
+      - name: Armar el sitio (páginas por CVE, vista previa y contenido sin JavaScript)
+        run: |
+          pip install --quiet pillow || echo "Sin Pillow: no se regenera la imagen de vista previa"
+          python scripts/build.py site _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v5
         continue-on-error: true     # a veces GitHub aún no encuentra el archivo recién subido

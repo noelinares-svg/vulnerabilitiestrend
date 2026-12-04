@@ -8,33 +8,57 @@ Versión en línea: https://noelinares-svg.github.io/vulnerabilitiestrend/
 
 | Ruta | Qué es |
 |---|---|
-| `site/index.html` | El sitio completo: HTML, estilos y lógica en un solo archivo |
-| `site/logo-light.svg`, `site/logo-dark.svg` | Logo de Vicarius para tema claro y oscuro |
-| `site/data.json` | Datos. Se genera en cada actualización; no se guarda en el repositorio |
-| `scripts/collect.py` | Recolector: descarga las fuentes y genera `data.json` (Python 3, sin dependencias externas) |
+| `site/index.html` | Página: HTML, estilos y metadatos (título, Open Graph, hreflang, JSON-LD) |
+| `site/app.js` | Toda la lógica y los textos en los tres idiomas |
+| `site/logo-*.svg`, `site/favicon*`, `site/apple-touch-icon.png` | Logo e íconos |
+| `scripts/collect.py` | Recolector: descarga las fuentes y genera los archivos de datos (Python 3, sin dependencias externas) |
+| `scripts/build.py` | Armado: copia `site/` a `_site/` y genera las páginas por CVE, la imagen de vista previa, el contenido sin JavaScript y la huella de `app.js`. Usa Pillow solo para la imagen |
+| `scripts/prioridad.py` | Regla P1 a P4 con los umbrales por defecto. Es la misma de `basePrio()` en `app.js`: si cambia una, cambia la otra |
 | `scripts/historico.json` | Años ya cerrados (los nueve anteriores): CVE por mes y severidad; del año anterior guarda además el detalle por día y por proveedor. Se calcula una vez con `HIST_ONLY=1 python scripts/collect.py x.json` |
-| `.github/workflows/actualizar.yml` | Recolecta, publica en GitHub Pages y ordena la siguiente corrida para una hora después (se relanza sola) |
+| `.github/workflows/actualizar.yml` | Recolecta, arma, publica en GitHub Pages y ordena la siguiente corrida para una hora después (se relanza sola) |
 | `.github/workflows/vigia.yml` | Respaldo programado: reinicia la cadena de `actualizar.yml` si se detuvo |
+
+## Archivos de datos (los genera `collect.py`, no se guardan en el repositorio)
+
+| Archivo | Contenido | Cuándo lo pide el sitio |
+|---|---|---|
+| `data.json` (~340 KB) | Resumen: indicadores, catálogo KEV, EPSS, series anuales, ransomware, cifras del día | Al cargar |
+| `filas.json` (~800 KB) | Lista priorizada de los últimos 30 días | Al cargar, en paralelo |
+| `detalle/00.json` a `31.json` | Ficha de cada CVE (descripción, CWE, versiones, aviso, acción de CISA), repartida por el número de la CVE módulo 32 | Al abrir una fila o exportar la tabla |
+| `epss_alto.json` | CVE con EPSS de 10 % o más | Al buscar una CVE que no está en la lista |
+| `validacion.json` | Primera prioridad (P2 o P3) de cada CVE sin explotación confirmada, por mes | No lo pide el sitio; lo arrastra el recolector entre corridas |
+
+El esquema campo por campo está en la sección "Datos y esquema" del propio sitio (textos `da_1` a `da_5` en `app.js`).
 
 ## Cómo funciona
 
-1. `collect.py` consulta las fuentes públicas y escribe `site/data.json` (unos 2 MB).
-2. `index.html` lee ese archivo y dibuja indicadores, gráficos y tabla en el navegador.
-3. No hay servidor ni base de datos: cualquier hosting de archivos estáticos sirve.
+1. `collect.py` consulta las fuentes públicas y escribe los archivos de datos en `site/`.
+2. `build.py` copia `site/` a `_site/` y genera `cve/CVE-….html` (una página por cada CVE del KEV o P1), `og.png` y el bloque sin JavaScript de `index.html`.
+3. `app.js` lee los datos y dibuja indicadores, gráficos y tabla en el navegador.
+4. No hay servidor ni base de datos: cualquier hosting de archivos estáticos sirve. Se publica `_site/`.
 
 ## Probarlo en un equipo
 
 ```
 python scripts/collect.py site/data.json
-python -m http.server 8000 --directory site
+pip install pillow
+python scripts/build.py site _site
+python -m http.server 8000 --directory _site
 ```
 
-Luego abrir http://localhost:8000. La recolección tarda de 3 a 4 minutos sin clave de la NVD.
+Luego abrir http://localhost:8000. La recolección tarda de 3 a 5 minutos sin clave de la NVD. `site/` también funciona sin armar (sin páginas por CVE ni imagen de vista previa).
+
+## Buscadores, dirección pública y enlaces de campaña
+
+- **Indexación apagada (Beta):** `index.html` y las páginas por CVE llevan `<meta name="robots" content="noindex">`. Para permitir buscadores: `INDEXAR=1 python scripts/build.py site _site` (quita la etiqueta y genera `sitemap.xml`).
+- **Dirección pública:** la plantilla usa la de GitHub Pages. Al migrar, `SITE_URL=https://dominio/ruta/ python scripts/build.py …` la reemplaza en canonical, hreflang, Open Graph y JSON-LD.
+- **Idioma y estado en la URL:** `?lang=es|pt|en`; la lista guarda filtros y fila abierta en `#lista?p=P1&kev=1&cve=CVE-…`.
+- **UTM del botón de demo:** función `DEMO()` al inicio de `app.js` y constante `DEMO` en `build.py`.
 
 ## Llevarlo al sitio oficial
 
-- **Archivos a publicar:** el contenido de `site/` más un `data.json` actualizado.
-- **Actualización de datos:** programar `collect.py` cada 3 horas (cron, GitHub Actions u otro) y publicar el `data.json` resultante junto al sitio.
+- **Archivos a publicar:** el contenido de `_site/` (lo que produce `build.py` después de `collect.py`).
+- **Actualización de datos:** programar `collect.py` seguido de `build.py` (cron, GitHub Actions u otro) y publicar `_site/`. El recolector lee la publicación anterior (`PREV_DATA_URL` apunta al `data.json` publicado) para arrastrar el barrido anual y el registro de validación.
 - **Cómo se actualiza hoy en GitHub:** la programación de GitHub (`schedule`) retrasa u omite corridas, así que `actualizar.yml` no depende de ella: cada corrida, al terminar, espera hasta completar la hora y ordena la siguiente con el permiso interno de la propia tarea (jobs `siguiente` y `respaldo`). Si existe una corrida más nueva en curso, la anterior no ordena nada, de modo que nunca hay dos cadenas. `vigia.yml` y cualquier cambio en `main` reinician la cadena si se detiene. Para detenerla: Actions > "Actualizar datos y publicar" > Disable workflow.
 - **Espera sin usar máquina (opcional):** en Settings > Environments > `espera`, activar "Wait timer" con 50 minutos. Con ese ajuste GitHub retiene el job de relevo sin ocupar una máquina; sin él, la espera ocurre en la máquina del job.
 - **Probar un relevo:** `gh workflow run actualizar.yml -f espera_min=3` ordena la siguiente corrida a los 3 minutos del inicio (o al terminar de publicar, si tarda más).
