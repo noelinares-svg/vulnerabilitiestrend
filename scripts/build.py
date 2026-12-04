@@ -123,7 +123,7 @@ def pagina(c, r):
     why = tri("r_" + k, e=[pct(r["epss"] or 0, lg) for lg in L], t=[pct(T1 if k == "e1" else T2, lg, 0) for lg in L],
               c=[num(r["cvss"] or 0, lg, 1) for lg in L])
     rows = [(tri("pub"), tri_raw([fecha(r["pub"], lg) for lg in L]))]
-    rows.append(("CVSS", tri_raw([num(r["cvss"], lg, 1) + " · " + (r["sev"] or "") for lg in L]) if r["cvss"] is not None else tri("sincvss")))
+    rows.append(("CVSS", tri_raw([num(r["cvss"], lg, 1) + (" · " + r["sev"] if r["sev"] else "") for lg in L]) if r["cvss"] is not None else tri("sincvss")))
     rows.append((tri("epss"), tri_raw([pct(r["epss"], lg, 2) + " · " + fecha(D["epss"]["fecha"], lg) for lg in L]) if r["epss"] is not None else tri("nodato")))
     rows.append((tri("kev"), tri("kev_si", d=[fecha(kv[4], lg) for lg in L]) if kv else tri("no")))
     if kv:
