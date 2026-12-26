@@ -1,6 +1,14 @@
 "use strict";
 /* ---------- Textos: [es, pt, en] ---------- */
 const T={
+th_ps:["Prio.","Prio.","Prio."],th_date:["Fecha","Data","Date"],th_cvep:["CVE, producto y motivo","CVE, produto e motivo","CVE, product and reason"],th_due:["Límite CISA","Prazo CISA","CISA due date"],due_over:["Vencida","Vencido","Overdue"],
+due_tip:["Fecha que CISA fija a las agencias federales de EE. UU. para remediar. Sirve de referencia.","Data que a CISA define para as agências federais dos EUA remediarem. Serve de referência.","Date CISA sets for US federal agencies to remediate. Use it as a reference."],
+n_res:["{n} resultados","{n} resultados","{n} results"],n_res1:["1 resultado","1 resultado","1 result"],f_rm:["Quitar filtro: {f}","Remover filtro: {f}","Remove filter: {f}"],b_filt:["Filtros","Filtros","Filters"],pp_l:["Filas","Linhas","Rows"],p_tabs:["Filtrar por prioridad","Filtrar por prioridade","Filter by priority"],
+dl_kev:["En KEV desde","No KEV desde","In KEV since"],dl_rw_y:["Uso conocido en campañas","Uso conhecido em campanhas","Known use in campaigns"],b_cpcve:["Copiar CVE","Copiar CVE","Copy CVE"],
+vrx_line:["Con vRx la remedias fácil: parche, script o protección sin parche, con menos carga operativa para tu equipo.","Com vRx você remedia fácil: patch, script ou proteção sem patch, com menos carga operacional para sua equipe.","With vRx remediation is easy: patch, script or patchless protection, with less operational load on your team."],
+hoy_rate:["CVE nuevas al día en {m}, en promedio","CVE novas por dia em {m}, em média","new CVEs a day in {m}, on average"],u_day:["/día","/dia","/day"],
+hv_pub:["CVE publicadas en {m}","CVE publicadas em {m}","CVEs published in {m}"],hv_p1:["Prioridad 1 en los últimos 30 días","Prioridade 1 nos últimos 30 dias","Priority 1 in the last 30 days"],hv_last:["Última entrada al KEV","Última entrada no KEV","Latest KEV entry"],hv_see:["Ver en la lista","Ver na lista","See it in the list"],
+ft_c1:["Secciones","Seções","Sections"],ft_c2:["Plataforma","Plataforma","Platform"],ft_pr:["Precios","Preços","Pricing"],ft_pp:["Programa de partners","Programa de parceiros","Partner program"],ft_pv:["Política de privacidad","Política de privacidade","Privacy Policy"],ft_tm:["Términos de uso","Termos de uso","Terms of Use"],ft_cp:["Copyright © Vicarius. Todos los derechos reservados {y}.","Copyright © Vicarius. Todos os direitos reservados {y}.","Copyright © Vicarius. All rights reserved {y}."],
 nav_pan:["Panorama","Panorama","Overview"],nav_cmp:["Comparativo","Comparativo","Year over year"],nav_dat:["Datos","Dados","Data"],skip:["Saltar al contenido","Ir para o conteúdo","Skip to content"],
 cmp_eye:["Sección 2","Seção 2","Section 2"],cmp_h:["Comparativo anual","Comparativo anual","Year-over-year comparison"],
 cmp_p:["Cuatro años lado a lado para ver hacia dónde va la tendencia, con la variación frente al año anterior.","Quatro anos lado a lado para ver para onde vai a tendência, com a variação em relação ao ano anterior.","Four years side by side to see where the trend is heading, with the change against the previous year."],
@@ -21,7 +29,7 @@ cmp_critcav:["La severidad usa la puntuación CVSS disponible en cada CVE, de la
 cmp_rwcav:["En ransomware, parte del crecimiento se debe a que la fuente rastrea hoy más sitios de filtración que en años anteriores.","Em ransomware, parte do crescimento se deve a que a fonte rastreia hoje mais sites de vazamento que em anos anteriores.","For ransomware, part of the growth comes from the source tracking more leak sites today than in earlier years."],
 nav_list:["Lista priorizada","Lista priorizada","Prioritized list"],nav_sum:["Resúmenes","Resumos","Summaries"],nav_reg:["Ransomware","Ransomware","Ransomware"],nav_met:["Metodología","Metodologia","Methodology"],
 hero_eye:["Inteligencia de vulnerabilidades","Inteligência de vulnerabilidades","Vulnerability intelligence"],
-hero_h1:["Qué se está explotando y <b>qué parchear primero</b>","O que está sendo explorado e <b>o que corrigir primeiro</b>","What is being exploited and <b>what to patch first</b>"],
+hero_h1:["Qué se está explotando <b>y qué parchear primero</b>","O que está sendo explorado <b>e o que corrigir primeiro</b>","What is being exploited <b>and what to patch first</b>"],
 hero_lead:["Cruce de NVD, CISA KEV, EPSS y SSVC con señales de exploit público. Cada vulnerabilidad recibe una prioridad de P1 a P4 con el motivo a la vista.","Cruzamento de NVD, CISA KEV, EPSS e SSVC com sinais de exploit público. Cada vulnerabilidade recebe uma prioridade de P1 a P4 com o motivo à vista.","NVD, CISA KEV, EPSS and SSVC combined with public exploit signals. Every vulnerability gets a P1 to P4 priority with the reason shown."],
 loading:["Cargando datos…","Carregando dados…","Loading data…"],
 load_err:["No se pudieron cargar los datos. Recarga la página.","Não foi possível carregar os dados. Recarregue a página.","Data could not be loaded. Reload the page."],
@@ -96,7 +104,7 @@ s4:["SSVC (CISA Vulnrichment)","SSVC (CISA Vulnrichment)","SSVC (CISA Vulnrichme
 s5:["Exploit público","Exploit público","Public exploit"],s5d:["Nuclei ({a} CVE), Metasploit ({b}) y Exploit-DB ({c}).","Nuclei ({a} CVE), Metasploit ({b}) e Exploit-DB ({c}).","Nuclei ({a} CVEs), Metasploit ({b}) and Exploit-DB ({c})."],
 s6:["Ransomware por país","Ransomware por país","Ransomware by country"],s6d:["ransomware.live, solo conteos agregados por país y grupo.","ransomware.live, apenas contagens agregadas por país e grupo.","ransomware.live, aggregate counts by country and group only."],
 mt_lim:["<b>Límites a tener presentes:</b> EPSS estima probabilidad, no confirma explotación. El KEV refleja lo que CISA ha verificado, así que es una cota inferior de lo explotado. La NVD tarda en asignar CVSS y producto a las CVE recientes: una CVE sin CVSS no es una CVE sin riesgo.","<b>Limites a considerar:</b> o EPSS estima probabilidade, não confirma exploração. O KEV reflete o que a CISA verificou, portanto é um limite inferior do que é explorado. A NVD demora para atribuir CVSS e produto às CVE recentes: uma CVE sem CVSS não é uma CVE sem risco.","<b>Limits to keep in mind:</b> EPSS estimates probability, it does not confirm exploitation. KEV reflects what CISA has verified, so it is a lower bound of what is exploited. NVD takes time to assign CVSS and product to recent CVEs: a CVE with no CVSS is not a CVE with no risk."],
-cta_h:["Priorizar es la mitad. La otra mitad es remediar.","Priorizar é metade. A outra metade é remediar.","Prioritizing is half the job. The other half is remediation."],
+cta_h:["Priorizar es la mitad. <b>La otra mitad es remediar.</b>","Priorizar é metade. <b>A outra metade é remediar.</b>","Prioritizing is half the job. <b>The other half is remediation.</b>"],
 cta_p:["Saber qué parchear primero no reduce el riesgo hasta que se corrige. La plataforma de Vicarius cubre el ciclo completo, del descubrimiento al retorno de la inversión, con tres productos que trabajan juntos.","Saber o que corrigir primeiro não reduz o risco até que seja corrigido. A plataforma da Vicarius cobre o ciclo completo, da descoberta ao retorno do investimento, com três produtos que trabalham juntos.","Knowing what to patch first does not reduce risk until it is fixed. The Vicarius platform covers the full cycle, from discovery to return on investment, with three products that work together."],
 cta_b:["Solicitar una demo","Solicitar uma demo","Request a demo"],
 fl1:["Descubrir","Descobrir","Discover"],fl2:["Priorizar","Priorizar","Prioritize"],fl3:["Remediar","Remediar","Remediate"],fl4:["Medir","Medir","Measure"],
@@ -168,7 +176,7 @@ da_lic:["<b>Uso y licencia:</b> estos archivos derivan de fuentes públicas (NVD
 };
 const LANGS=["es","pt","en"],LOC={es:"es-CO",pt:"pt-BR",en:"en-US"};
 let lang="es",D=null,charts=[];
-const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true,calYear:"cur",calLayer:"all",mRange:12,more:false};
+const S={q:"",p:"",s:"",kev:false,x:false,chg:false,crit:"std",exp:"na",t1:.5,t2:.1,page:0,per:25,sort:{k:"prio",d:1},open:null,hm:null,prod:null,reg:"all",cc:null,cmpMode:"ytd",cmpMetric:"cve",cmpAcc:true,calYear:"cur",calLayer:"all",mRange:12,more:false};
 let PEND=true,TOUCH=false,DET={f:{},k:{}},DETP={},ALTO=null,ALTOP=null,KMAP={};
 const DEMO=c=>"https://www.vicarius.io/request-a-demo?utm_source=vulnerabilidades&utm_medium=referral&utm_campaign=priorizacion_beta&utm_content="+c;
 const $=id=>document.getElementById(id);
@@ -180,6 +188,9 @@ const dfm=(s,o)=>new Intl.DateTimeFormat(LOC[lang],Object.assign({timeZone:"UTC"
 const locCut=()=>{const d=new Date(D.generado);if(isNaN(d)||!d.getTimezoneOffset())return "";const same=d.getDate()===d.getUTCDate(),o=same?{hour:"2-digit",minute:"2-digit",hour12:false}:{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",hour12:false};
   try{return t("chip_loc",{h:new Intl.DateTimeFormat(LOC[lang],o).format(d)})}catch(e){return ""}};
 const dtm=s=>dfm(s,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+const monL=k=>new Intl.DateTimeFormat(LOC[lang],{timeZone:"UTC",month:"long"}).format(new Date(k+"-15T00:00:00Z"));
+const ARROW='<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+const wrapL=(a,n)=>{if(innerWidth>=560)return a+" · "+n;const o=[];let c="";a.split(" ").forEach(w=>{if(c&&(c+" "+w).length>18){o.push(c);c=w}else c=c?c+" "+w:w});if(c)o.push(c);o.push(n);return o};
 const mon=k=>new Intl.DateTimeFormat(LOC[lang],{timeZone:"UTC",month:"short"}).format(new Date(k+"-15T00:00:00Z"));
 const monY=k=>new Intl.DateTimeFormat(LOC[lang],{timeZone:"UTC",month:"short",year:"numeric"}).format(new Date(k+"-15T00:00:00Z"));
 const escRe=x=>String(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
@@ -228,10 +239,10 @@ const sevOf=r=>r[3]||"NONE";
 const band=e=>e==null||e<.01?0:e<.1?1:e<.5?2:3;
 let ROWS=[];
 function compute(){KMAP={};D.kev.forEach(k=>{KMAP[k[0]]=k});ROWS=D.filas.map(r=>{const pr=prio(r);return {r,pr}});ROWS.sort((a,b)=>a.pr.p-b.pr.p||(b.r[4]||0)-(a.r[4]||0)||(b.r[2]||0)-(a.r[2]||0)||(a.r[0]<b.r[0]?1:-1))}
-function filtered(){
+function filtered(noP){
   const q=S.q.trim().toLowerCase();
   return ROWS.filter(({r,pr})=>{
-    if(S.p&&pr.p!==+S.p)return false;
+    if(!noP&&S.p&&pr.p!==+S.p)return false;
     if(S.s&&sevOf(r)!==S.s)return false;
     if(S.kev&&!r[6])return false;
     if(S.x&&!r[13])return false;
@@ -316,8 +327,8 @@ function drawCharts(){
     options:baseOpts({plugins:{legend:{position:"bottom",labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:14}},tooltip:{callbacks:{label:c=>{const v=c.dataset.$raw[c.dataIndex];return c.dataset.type==="bar"?`${c.dataset.label}: ${nf(v[0],1)} – ${nf(v[1],1)} ${t("days")}`:`${c.dataset.label}: ${nf(v,1)}`}}}},
       scales:{x:{grid:{display:false},border:{color:css("--line")}},y:{type:"logarithmic",min:.5,afterBuildTicks:ax=>{ax.ticks.unshift({value:.5})},grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>{if(v===.5)return "0";const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?nf(v):""}}}}})})}
   if(D.exploits&&D.exploits.anio!=null){const kp=D.kev.filter(k=>k[5].startsWith(y)),fv=[Object.values(D.cvePorMes).reduce((a,b)=>a+b,0),D.exploits.anio,kp.length,kp.filter(k=>k[6]).length];
-    mk("chFunnel",{type:"bar",data:{labels:["fn_1","fn_2","fn_3","fn_4"].map((k,i)=>t(k)+" · "+nf(fv[i])),datasets:[{label:"CVE",data:fv.map(v=>Math.max(v,1)),backgroundColor:[A,P3,P2,P1],borderRadius:6,maxBarThickness:34}]},
-      options:baseOpts({indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{type:"logarithmic",grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?nf(v):""}}},y:{grid:{display:false},border:{color:css("--line")}}}})})}
+    mk("chFunnel",{type:"bar",data:{labels:["fn_1","fn_2","fn_3","fn_4"].map((k,i)=>wrapL(t(k),nf(fv[i]))),datasets:[{label:"CVE",data:fv.map(v=>Math.max(v,1)),backgroundColor:[A,P3,P2,P1],borderRadius:6,maxBarThickness:34}]},
+      options:baseOpts({indexAxis:"y",plugins:{legend:{display:false}},scales:{x:{type:"logarithmic",grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>{const l=Math.log10(v);return Math.abs(l-Math.round(l))<1e-6?nf(v):""}}},y:{grid:{display:false},border:{color:css("--line")},ticks:{autoSkip:false}}}})})}
   if(D.diez){const T=D.diez,ys=T.anios.map(String),sc=[P4,P3,P2,P1,css("--p4")],ord=[3,2,1,0,4],nm=["sv_l","sv_m","sv_h","sv_c","sv_n"];
     mk("chTen",{type:"bar",data:{labels:ys.map(v=>v===y?v+"*":v),datasets:ord.map((si,j)=>({label:t(nm[j]),data:ys.map(v=>T.sev[v][si]),backgroundColor:sc[j],borderRadius:2,maxBarThickness:48}))},
       options:baseOpts({scales:{x:{stacked:true,grid:{display:false},border:{color:css("--line")}},y:{stacked:true,grid:{color:css("--line")},border:{display:false},ticks:{callback:v=>nf(v)}}}})});
@@ -348,12 +359,12 @@ function renderStatic(){
   const cn=document.querySelector('link[rel="canonical"]');if(cn){if(!cn.dataset.b)cn.dataset.b=cn.href;cn.href=cn.dataset.b+(lang==="es"?"":"?lang="+lang)}
   const md=document.querySelector('meta[name="description"]');if(md)md.content=t("doc_d");
   $("bMore").textContent=S.more?t("more_less"):t("more_more",{n:7});$("bMore").setAttribute("aria-expanded",S.more);
-  $("ctaBtn").href=DEMO("cta");
+  $("ctaBtn").href=DEMO("cta");document.querySelectorAll("[data-demo]").forEach(a=>{a.href=DEMO(a.dataset.demo)});
   document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n,{y:D?D.anio:""}));
   document.querySelectorAll("[data-i18n-html]").forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
   document.querySelectorAll("#langs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
-  const dark=css("--logo-dark")==="block";$("theme").textContent=t(dark?"theme_l":"theme_d");
-  document.title=t("doc_t");
+  const dark=css("--logo-dark")==="block";{const tb=$("theme"),tl=t(dark?"theme_l":"theme_d");tb.setAttribute("aria-label",tl);tb.title=tl}
+  document.title=t("doc_t");$("fQ").placeholder=t("f_search");filtLbl();$("ft_cp").textContent=t("ft_cp",{y:new Date().getFullYear()});
   document.querySelectorAll('.dl[data-act="tbl"]').forEach(b=>{b.textContent=t(b.getAttribute("aria-expanded")==="true"?"b_tblx":"b_tbl")});
 }
 function renderPanorama(){
@@ -394,8 +405,29 @@ function renderHoy(){
   const cut=D.generado.slice(0,10),d1=new Date(Date.parse(cut+"T00:00:00Z")-864e5).toISOString().slice(0,10),h24=new Date(Date.parse(D.generado)-864e5).toISOString().slice(0,16),H=D.hoy||{};
   const p1n=PEND?H.p1_24:ROWS.filter(x=>x.pr.p===1&&x.r[1]>=h24).length,p1t=PEND?H.p1:ROWS.filter(x=>x.pr.p===1).length;
   const up=D.epss.cambios.map(c=>[c[0],c[1]-c[2]]).sort((a,b)=>b[1]-a[1])[0];
+  const ym=D.generado.slice(0,7),el=(Date.parse(D.generado)-Date.parse(ym+"-01T00:00:00Z"))/864e5,mk=Object.keys(D.cvePorMes).sort(),pm=mk[mk.indexOf(ym)-1];
+  // ritmo del mes en curso; en las primeras 24 h del mes se usa el mes anterior completo
+  const prev=el<1&&pm,rm=prev?pm:ym,rate=prev?D.cvePorMes[pm]/new Date(Date.UTC(+pm.slice(0,4),+pm.slice(5,7),0)).getUTCDate():(D.cvePorMes[ym]||0)/Math.max(el,1/24);
+  const st=(q,u,l)=>`<div class="n"><div class="q"><b>${q}</b>${u?`<i>${u}</i>`:""}</div><span>${l}</span></div>`;
   $("hoy").setAttribute("aria-label",t("hoy_t"));
-  $("hoy").innerHTML=`<div class="c t">${esc(t("hoy_t"))}</div><div class="c"><b>${nf(D.kev.filter(k=>k[4]>=d1).length)}</b><span>${esc(t("hoy_kev"))}</span></div><div class="c"><b>${p1n==null?"–":nf(p1n)}</b><span>${esc(t("hoy_p1"))}</span></div><div class="c"><b>${up&&up[1]>0?"+"+nf(up[1]*100,1)+" "+esc(t("pts")):"–"}</b><span>${esc(t("hoy_up"))}${up&&up[1]>0?" · "+nvdLink(up[0]):""}</span></div><button type="button" class="btn" id="bP1">${esc(t("hoy_b",{n:p1t==null?"…":nf(p1t)}))}</button>`;
+  $("hoy").innerHTML=st(nf(Math.round(rate)),esc(t("u_day")),esc(t("hoy_rate",{m:monL(rm)})))+st(nf(D.kev.filter(k=>k[4]>=d1).length),"",esc(t("hoy_kev")))+st(p1n==null?"–":nf(p1n),"",esc(t("hoy_p1")))+st(up&&up[1]>0?"+"+nf(up[1]*100,1):"–",up&&up[1]>0?esc(t("pts")):"",esc(t("hoy_up"))+(up&&up[1]>0?" · "+nvdLink(up[0]):""));
+  $("heroCta").innerHTML=`<button type="button" class="btn lg" id="bP1">${esc(t("hoy_b",{n:p1t==null?"…":nf(p1t)}))}${ARROW}</button><a class="btn ghost lg" href="${DEMO("hero")}" target="_blank" rel="noopener">${esc(t("cta_b"))}</a>`;
+  renderHviz(p1t,p1n);
+}
+// Vista previa del encabezado: tarjetas al estilo del producto, con los datos del corte
+function renderHviz(p1t,p1n){
+  const box=$("hviz"),A=D.anual;if(!A||!A.dia){box.hidden=true;return}
+  const cut=D.generado.slice(0,10),ym=cut.slice(0,7),days=Object.keys(A.dia).sort(),sv=[0,0,0,0,0];
+  days.forEach(d=>{if(d.startsWith(ym))A.dia[d].forEach((v,i)=>{sv[i]+=v})});
+  const tot=sv.reduce((x,y)=>x+y,0),mx=Math.max(1,...sv);
+  const rows=[["c","sv_c"],["h","sv_h"],["m","sv_m"],["l","sv_l"],["n","sv_n"]].map(([c,k],i)=>`<div class="hvb ${c}"><span class="lb">${esc(t(k))}</span><span class="tr"><i style="width:${Math.max(1,sv[i]/mx*86).toFixed(1)}%"></i><b>${nf(sv[i])}</b></span></div>`).join("");
+  // última entrada al KEV: la más reciente y, entre las del mismo día, la de mayor EPSS
+  const k=[...D.kev].sort((x,y)=>y[4].localeCompare(x[4])||(y[8]||0)-(x[8]||0))[0],ky=D.kev.filter(x=>x[4].startsWith(String(D.anio))).length;
+  box.hidden=false;
+  $("hvBadge").innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l7 2.6v5.4c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V4.1z" fill="currentColor"/><path d="M10 6v4.4M10 13.3v.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>KEV ${esc(String(D.anio))}<span>${nf(ky)}</span>`;
+  box.innerHTML=`${k?`<div class="hv kev"><h3><span>${esc(t("hv_last"))}</span></h3><div class="tags"><span class="tag kev">KEV</span>${k[6]?`<span class="tag rw">${esc(t("rw"))}</span>`:""}<span class="mono">${esc(k[0])}</span></div><div class="vp"><b>${esc(k[1])}</b><small>${esc(k[2])} · ${esc(t("added",{d:dfm(k[4])}))}</small></div><div class="nm">${esc(kname(k))}</div><div class="meter"><i style="width:${Math.round((k[8]||0)*100)}%"></i></div><div class="mt"><span>CVSS <b>${k[7]!=null?nf(k[7],1):"–"}</b></span><span>EPSS <b>${k[8]!=null?nf(k[8]*100,1)+" %":"–"}</b></span></div><button type="button" class="hvbtn" data-cve="${esc(k[0])}">${esc(t("hv_see"))}${ARROW}</button></div>`:"<div></div>"}
+<div class="hv sevc"><h3><span>${esc(t("hv_pub",{m:monL(ym)}))}</span><b>${nf(tot)}</b></h3>${rows}</div>
+<div class="hv ring"><div class="circ"><b>${p1t==null?"…":nf(p1t)}</b><small>P1</small></div><div class="up">${p1n==null?"":esc(t("inc_24",{a:"+"+nf(p1n)}))}</div><span>${esc(t("hv_p1"))}</span></div>`;
 }
 function renderList(){
   if(PEND){$("ls_p").textContent=t("list_load");$("tbody").innerHTML=`<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--ink2)">${esc(t("list_load"))}</td></tr>`;return}
@@ -419,7 +451,17 @@ function renderList(){
   $("ls_note").textContent=t("ls_note",{a:nf(D.filas.length),b:nf(rest)});
   renderTable();
 }
-const PAGE=25;
+// Orden por columna: sentido del primer clic. Los vacíos van siempre al final.
+const SORTS={prio:1,pub:-1,cvss:-1,epss:-1,due:1};
+const dueOf=r=>{const k=KMAP[r[0]];return (k&&k[10])||""};
+function listed(){
+  const f=filtered(),k=S.sort.k,d=S.sort.d;
+  if(k==="prio")return d>0?f:f.slice().reverse();
+  const g={pub:x=>x.r[1],cvss:x=>x.r[2],epss:x=>x.r[4],due:x=>dueOf(x.r)}[k];
+  return f.map((x,i)=>[x,i]).sort((a,b)=>{const va=g(a[0]),vb=g(b[0]),ea=va==null||va==="",eb=vb==null||vb==="";if(ea||eb)return ea===eb?a[1]-b[1]:ea?1:-1;return va<vb?-d:va>vb?d:a[1]-b[1]}).map(x=>x[0]);
+}
+function syncCtl(){$("fQ").value=S.q;$("fP").value=S.p;$("fS").value=S.s;$("fK").checked=S.kev;$("fX").checked=S.x;$("fC").checked=S.chg;$("fN").value=String(S.per)}
+function filtLbl(){const na=(S.s?1:0)+(S.kev?1:0)+(S.x?1:0)+(S.chg?1:0);$("bFilt").textContent=t("b_filt")+(na?" ("+na+")":"")}
 const cweLinks=a=>(a||[]).filter(x=>/^CWE-\d+$/.test(x)).map(x=>`<a href="https://cwe.mitre.org/data/definitions/${x.slice(4)}.html" target="_blank" rel="noopener">${x}</a>`).join(", ");
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
 // Ficha de una CVE (r: fila). Si su parte de detalle/ aún no llegó, devuelve null y la pide.
@@ -428,29 +470,43 @@ function detailHtml(r,pr,noLinks){
   if(!DETP[pt]||!DETP[pt].done){ensureDet(id).then(()=>{renderTable()}).catch(()=>{});return `<div>${esc(t("det_load"))}</div>`}
   const f=DET.f[id]||[],k=DET.k[id]||[],kr=KMAP[id],sv=(r[12]||"").split("/"),d=r[14];
   const es=f[1]||k[7],en=f[0]||k[6]||k[3],desc=lang==="es"&&es?es:en,orig=desc&&!(lang==="es"&&es)&&lang!=="en";
-  const cwe=cweLinks((f[2]&&f[2].length?f[2]:k[2])||[]),ver=f[3]||k[4],adv=safeUrl(k[1])||safeUrl(f[4])||safeUrl(k[5]),L=[];
-  L.push(`<div class="why">${esc(reason(r,pr))}</div>`);
-  L.push(`<div>${esc(desc||t("nodesc"))}${orig?` <em>${esc(t("orig"))}</em>`:""}</div>`);
-  if(kr)L.push(`<div>${esc(t("det_kev",{a:dfm(kr[4]),b:kr[10]?dfm(kr[10]):"–"}))}${kr[6]?" "+esc(t("det_rw")):""}</div>`);
-  if(k[0])L.push(`<div>${esc(t("det_acc",{a:k[0]}))}</div>`);
-  L.push(`<div><b>${esc(t("det_cwe"))}:</b> ${cwe||esc(t("det_nd"))} · <b>${esc(t("det_ver"))}:</b> ${esc(ver||t("det_nd"))} · <b>${esc(t("det_adv"))}:</b> ${adv?`<a href="${esc(adv)}" target="_blank" rel="noopener nofollow">${esc(t("det_open"))}</a>`:esc(t("det_nd"))}</div>`);
-  if(r[12])L.push(`<div>${esc(t("ssvc_l",{e:t("se_"+sv[0]),a:sv[1]?t("sa_"+sv[1]):"–",t:sv[2]?t("st_"+sv[2]):"–"}))}</div>`);
-  if(d!=null&&Math.abs(d)>=.001)L.push(`<div>${esc(t("d7",{d:(d>0?"+":"−")+nf(Math.abs(d)*100,1)}))}</div>`);
-  if(!noLinks)L.push(`<div class="lnk">${hasPage(r)?`<a href="cve/${encodeURIComponent(id)}.html?lang=${lang}">${esc(t("see_page"))}</a>`:""}<a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(t("see_nvd"))}</a><a href="${DEMO("tabla")}" target="_blank" rel="noopener">${esc(t("see_vrx"))}</a></div>`);
-  return L.join("");
+  const cwe=cweLinks((f[2]&&f[2].length?f[2]:k[2])||[]),ver=f[3]||k[4],adv=safeUrl(k[1])||safeUrl(f[4])||safeUrl(k[5]);
+  const due=(kr&&kr[10])||"",over=due&&due<D.generado.slice(0,10),A=[],F=[],fact=(l,v)=>F.push(`<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`);
+  // izquierda: por qué tiene esa prioridad y qué es; derecha: los datos para decidir
+  A.push(`<div class="why">${noLinks?"":`<span class="pill p${pr.p}">P${pr.p}</span>`}<span>${esc(reason(r,pr))}</span></div>`);
+  A.push(`<p>${esc(desc||t("nodesc"))}${orig?` <em>${esc(t("orig"))}</em>`:""}</p>`);
+  if(k[0])A.push(`<p class="sm">${esc(t("det_acc",{a:k[0]}))}</p>`);
+  if(r[12])A.push(`<p class="sm">${esc(t("ssvc_l",{e:t("se_"+sv[0]),a:sv[1]?t("sa_"+sv[1]):"–",t:sv[2]?t("st_"+sv[2]):"–"}))}</p>`);
+  if(d!=null&&Math.abs(d)>=.001)A.push(`<p class="sm">${esc(t("d7",{d:(d>0?"+":"−")+nf(Math.abs(d)*100,1)}))}</p>`);
+  if(kr){fact(t("dl_kev"),esc(dfm(kr[4])));fact(t("th_due"),due?esc(dfm(due))+(over?` <span class="tag over">${esc(t("due_over"))}</span>`:""):"–");fact(t("rw"),esc(t(kr[6]?"dl_rw_y":"s_norw")))}
+  fact(t("det_cwe"),cwe||esc(t("det_nd")));fact(t("det_ver"),esc(ver||t("det_nd")));
+  fact(t("det_adv"),adv?`<a href="${esc(adv)}" target="_blank" rel="noopener nofollow">${esc(t("det_open"))}</a>`:esc(t("det_nd")));
+  let h=`<div class="dt"><div class="dt-a">${A.join("")}</div><dl class="dt-f">${F.join("")}</dl></div>`;
+  if(!noLinks)h+=`<div class="dt-x"><div class="dt-v"><a class="btn" href="${DEMO("tabla")}" target="_blank" rel="noopener">${esc(t("see_vrx"))}${ARROW}</a><span>${esc(t("vrx_line"))}</span></div><div class="lnk">${hasPage(r)?`<a href="cve/${encodeURIComponent(id)}.html?lang=${lang}">${esc(t("see_page"))}</a>`:""}<a href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener">${esc(t("see_nvd"))}</a><button type="button" class="lk" data-cp="${esc(id)}">${esc(t("b_cpcve"))}</button></div></div>`;
+  return h;
 }
 function renderTable(){
   if(PEND)return;
-  const f=filtered(),pages=Math.max(1,Math.ceil(f.length/PAGE));if(S.page>=pages)S.page=pages-1;
-  $("thead").innerHTML=["th_p","th_cve","th_pub","th_cvss","th_epss","th_sig","th_prod"].map((k,i)=>`<th scope="col"${i===3||i===4?' class="right"':""}>${esc(t(k))}</th>`).join("");
-  const sl=f.slice(S.page*PAGE,S.page*PAGE+PAGE);let h="";
+  const f=listed(),pages=Math.max(1,Math.ceil(f.length/S.per));if(S.page>=pages)S.page=pages-1;
+  const cut=D.generado.slice(0,10),cnt=[0,0,0,0];let all=0;filtered(true).forEach(x=>{cnt[x.pr.p-1]++;all++});
+  // pestañas de prioridad: el conteo es el que dejan los demás filtros
+  $("pTabs").setAttribute("aria-label",t("p_tabs"));
+  $("pTabs").innerHTML=`<button type="button" data-p="" aria-pressed="${!S.p}">${esc(t("o_allp"))} <small>${nf(all)}</small></button>`+[1,2,3,4].map(p=>`<button type="button" data-p="${p}" aria-pressed="${S.p===String(p)}"><i class="pd p${p}"></i>P${p} <small>${nf(cnt[p-1])}</small></button>`).join("");
+  // filtros activos, cada uno se quita con su ×
+  const ch=[],add=(k,l)=>ch.push(`<button type="button" class="fchip" data-clear="${k}" aria-label="${esc(t("f_rm",{f:l}))}"><span>${esc(l)}</span><i aria-hidden="true">×</i></button>`);
+  if(S.q.trim())add("q","“"+S.q.trim()+"”");if(S.p)add("p","P"+S.p);if(S.s)add("s",S.s==="NONE"?t("nocvss"):S.s);if(S.kev)add("kev",t("f_kev"));if(S.x)add("x",t("f_x"));if(S.chg)add("chg",t("f_chg"));
+  if(S.hm)add("hm","EPSS "+t("b"+S.hm.b)+" · "+(S.hm.s==="NONE"?t("nocvss"):S.hm.s));if(S.prod)add("prod",S.prod);
+  $("nRes").textContent=f.length===1?t("n_res1"):t("n_res",{n:nf(f.length)});$("fChips").innerHTML=ch.join("");$("bReset").hidden=!ch.length;filtLbl();
+  const H=[["th_ps","prio","tp","th_p"],["th_cvep","","",""],["th_date","pub","tpub","th_pub"],["th_cvss","cvss","right tcv",""],["th_epss","epss","right tep",""],["th_sig","","tsig",""],["th_due","due","tdue",""]];
+  $("thead").innerHTML=H.map(([k,so,c,full])=>{const on=so&&S.sort.k===so;return `<th scope="col"${c?` class="${c}"`:""}${so?` aria-sort="${on?(S.sort.d>0?"ascending":"descending"):"none"}"`:""}${k==="th_due"?` title="${esc(t("due_tip"))}"`:full?` title="${esc(t(full))}"`:""}>${so?`<button type="button" class="ths" data-sort="${so}"${full?` aria-label="${esc(t(full))}"`:""}>${esc(t(k))}<span class="car" aria-hidden="true">${on?(S.sort.d>0?"▲":"▼"):"↕"}</span></button>`:esc(t(k))}</th>`}).join("");
+  const sl=f.slice(S.page*S.per,S.page*S.per+S.per);let h="";
   sl.forEach(({r,pr})=>{
-    const d=r[14],arrow=d!=null&&Math.abs(d)>=.01?`<span class="${d>0?"up":"down"}">${d>0?"▲":"▼"}</span> `:"",op=S.open===r[0];
-    h+=`<tr class="r" data-id="${esc(r[0])}" tabindex="0" aria-expanded="${op}"><td><span class="pill p${pr.p}">P${pr.p}</span></td><td class="mono">${esc(r[0])}</td><td class="num">${esc(dfm(r[1].slice(0,10),{day:"2-digit",month:"short"}))}</td><td class="right num" data-l="CVSS">${r[2]!=null?nf(r[2],1)+` <span class="sev ${esc(r[3])}">${esc(r[3])}</span>`:"–"}</td><td class="right num" data-l="EPSS">${arrow}${r[4]!=null?pc(r[4],r[4]<.1?2:1):"–"}</td><td>${r[6]?'<span class="tag kev">KEV</span> ':""}${r[7]?`<span class="tag rw">${t("rw")}</span> `:""}${xtags(r[13])}${r[12]?'<span class="tag">SSVC</span>':""}</td><td>${esc(vp(r[8],r[9]))}</td></tr>`;
+    const d=r[14],arrow=d!=null&&Math.abs(d)>=.01?`<span class="${d>0?"up":"down"}">${d>0?"▲":"▼"}</span> `:"",op=S.open===r[0],due=dueOf(r),over=due&&due<cut;
+    h+=`<tr class="r" data-id="${esc(r[0])}" tabindex="0" aria-expanded="${op}"><td><span class="pill p${pr.p}">P${pr.p}</span></td><td class="cc"><span class="cid mono">${esc(r[0])}</span>${r[8]?`<span class="cpr">${esc(vp(r[8],r[9]))}</span>`:""}<span class="cwhy">${esc(reason(r,pr))}</span></td><td class="num cpub">${esc(dfm(r[1].slice(0,10),{day:"2-digit",month:"short"}))}</td><td class="right num" data-l="CVSS">${r[2]!=null?nf(r[2],1)+` <span class="sev ${esc(r[3])}">${esc(r[3])}</span>`:"–"}</td><td class="right num cep" data-l="EPSS"><span class="epv">${arrow}${r[4]!=null?pc(r[4],r[4]<.1?2:1):"–"}</span>${r[4]!=null?`<span class="epb"><i style="width:${Math.max(3,Math.round(r[4]*100))}%"></i></span>`:""}</td><td class="csig">${r[6]?'<span class="tag kev">KEV</span> ':""}${r[7]?`<span class="tag rw">${t("rw")}</span> `:""}${xtags(r[13])}</td><td class="cdue${due?"":" nodue"}" data-l="${esc(t("th_due"))}">${due?`<span class="num">${esc(dfm(due,{day:"2-digit",month:"short"}))}</span>${over?` <span class="tag over">${esc(t("due_over"))}</span>`:""}`:"–"}</td></tr>`;
     if(op)h+=`<tr class="det"><td colspan="7">${detailHtml(r,pr)}</td></tr>`;
   });
   $("tbody").innerHTML=h||`<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--ink2)">${esc(t("none"))}</td></tr>`;
-  $("pgInfo").textContent=f.length?t("pg",{a:nf(S.page*PAGE+1),b:nf(Math.min(f.length,S.page*PAGE+PAGE)),n:nf(f.length)}):"";
+  $("pgInfo").textContent=f.length?t("pg",{a:nf(S.page*S.per+1),b:nf(Math.min(f.length,S.page*S.per+S.per)),n:nf(f.length)}):"";
   $("pgPrev").disabled=S.page<=0;$("pgNext").disabled=S.page>=pages-1;
   renderHist(f.length);
   if(TOUCH)writeHash();
@@ -622,9 +678,9 @@ function relist(){compute();renderHoy();renderList();renderSummaries();renderMet
 /* ---------- Exportar ---------- */
 function tableText(sep){
   const q=v=>{v=String(v==null?"":v);return sep===","?'"'+v.replace(/"/g,'""')+'"':v.replace(/[\t\n]/g," ")};
-  const head=[t("th_p"),"CVE",t("th_pub"),"CVSS",t("f_sev"),"EPSS",t("pctl",{p:""}).trim(),"KEV",t("rw"),t("f_x"),"SSVC",t("th_prod"),t("th_why"),t("th_desc")];
+  const head=[t("th_p"),"CVE",t("th_pub"),"CVSS",t("f_sev"),"EPSS",t("pctl",{p:""}).trim(),"KEV",t("rw"),t("f_x"),"SSVC",t("th_prod"),t("th_due"),t("th_why"),t("th_desc")];
   const out=[head.map(q).join(sep)];
-  filtered().forEach(({r,pr})=>out.push([ "P"+pr.p,r[0],r[1].slice(0,10),r[2]??"",r[3],r[4]??"",r[5]??"",r[6]?1:0,r[7]?1:0,[r[13]&1?"Nuclei":"",r[13]&2?"Metasploit":"",r[13]&4?"Exploit-DB":""].filter(Boolean).join(" "),r[12],(r[8]+" "+r[9]).trim(),reason(r,pr),(()=>{const f=DET.f[r[0]]||[];return lang==="es"&&f[1]?f[1]:f[0]||""})()].map(q).join(sep)));
+  listed().forEach(({r,pr})=>out.push([ "P"+pr.p,r[0],r[1].slice(0,10),r[2]??"",r[3],r[4]??"",r[5]??"",r[6]?1:0,r[7]?1:0,[r[13]&1?"Nuclei":"",r[13]&2?"Metasploit":"",r[13]&4?"Exploit-DB":""].filter(Boolean).join(" "),r[12],(r[8]+" "+r[9]).trim(),dueOf(r),reason(r,pr),(()=>{const f=DET.f[r[0]]||[];return lang==="es"&&f[1]?f[1]:f[0]||""})()].map(q).join(sep)));
   return out.join("\n");
 }
 let downloads=null;
@@ -681,7 +737,7 @@ function chartRows(card){
   const cv=card&&card.querySelector("canvas"),chart=cv&&Chart.getChart(cv),isCal=!!card&&card.id==="calCard";if(!chart&&!(isCal&&CAL))return null;
   const cell=v=>Array.isArray(v)?v.map(x=>nf(x,1)).join(" – "):v,ds=chart?chart.data.datasets.map(d=>d.$raw?{label:d.label,data:d.$raw}:d).concat(chart.$csv||[]):[];
   if(isCal)return {head:[t("cal_day"),(document.querySelector('#calLayer [aria-pressed="true"]')||{}).textContent||""],rows:CAL.cells.filter(d=>!d.f).map(d=>[d.k,d.v])};
-  return {head:["",...ds.map(d=>d.label||"")],rows:(chart.$rows||chart.data.labels||[]).map((l,i)=>[l,...ds.map(d=>cell(d.data[i]))])};
+  return {head:["",...ds.map(d=>d.label||"")],rows:(chart.$rows||chart.data.labels||[]).map((l,i)=>[Array.isArray(l)?l.slice(0,-1).join(" ")+" · "+l[l.length-1]:l,...ds.map(d=>cell(d.data[i]))])};
 }
 async function exportCsv(btn){
   const card=btn.closest(".card"),R=chartRows(card);if(!R)return;
@@ -711,19 +767,19 @@ function setLang(l){lang=l;try{localStorage.setItem("vx_lang",l)}catch(e){}
   try{const u=new URL(location.href);u.searchParams.set("lang",l);history.replaceState(null,"",u)}catch(e){}
   renderAll()}
 /* ---------- Estado de la lista en la URL: #lista?p=P1&kev=1&cve=CVE-… ---------- */
-function hashState(){const p=new URLSearchParams();if(S.p)p.set("p","P"+S.p);if(S.s)p.set("sev",S.s);if(S.kev)p.set("kev","1");if(S.x)p.set("exp","1");if(S.chg)p.set("epss7","1");if(S.q.trim())p.set("q",S.q.trim());if(S.open)p.set("cve",S.open);if(S.page)p.set("pg",S.page+1);const s=p.toString();return s?"#lista?"+s:""}
+function hashState(){const p=new URLSearchParams();if(S.p)p.set("p","P"+S.p);if(S.s)p.set("sev",S.s);if(S.kev)p.set("kev","1");if(S.x)p.set("exp","1");if(S.chg)p.set("epss7","1");if(S.q.trim())p.set("q",S.q.trim());if(S.open)p.set("cve",S.open);if(S.page)p.set("pg",S.page+1);if(S.sort.k!=="prio"||S.sort.d<0)p.set("sort",S.sort.k+(S.sort.d>0?"-a":"-d"));if(S.per!==25)p.set("n",S.per);const s=p.toString();return s?"#lista?"+s:""}
 function writeHash(){try{const h=hashState();history.replaceState(null,"",location.pathname+location.search+(h||(location.hash.startsWith("#lista")?"#lista":location.hash)))}catch(e){}}
 function readHash(){
   const h=location.hash;if(!h.startsWith("#lista?"))return false;
   const p=new URLSearchParams(h.slice(7)),pp=(p.get("p")||"").replace(/^P/i,""),sv=(p.get("sev")||"").toUpperCase(),c=(p.get("cve")||"").toUpperCase(),pg=parseInt(p.get("pg"),10);
   S.p=/^[1-4]$/.test(pp)?pp:"";S.s=["CRITICAL","HIGH","MEDIUM","LOW","NONE"].includes(sv)?sv:"";S.kev=p.get("kev")==="1";S.x=p.get("exp")==="1";S.chg=p.get("epss7")==="1";S.q=(p.get("q")||"").slice(0,80);
-  S.open=/^CVE-\d{4}-\d+$/.test(c)?c:null;S.page=pg>1?pg-1:0;
-  if(S.open){const i=filtered().findIndex(x=>x.r[0]===S.open);if(i>=0)S.page=Math.floor(i/PAGE)}
-  $("fQ").value=S.q;$("fP").value=S.p;$("fS").value=S.s;$("fK").checked=S.kev;$("fX").checked=S.x;$("fC").checked=S.chg;TOUCH=true;return true;
+  S.open=/^CVE-\d{4}-\d+$/.test(c)?c:null;S.page=pg>1?pg-1:0;{const so=/^(prio|pub|cvss|epss|due)-([ad])$/.exec(p.get("sort")||""),n=+p.get("n");S.sort=so?{k:so[1],d:so[2]==="a"?1:-1}:{k:"prio",d:1};S.per=[25,50,100].includes(n)?n:25}
+  if(S.open){const i=listed().findIndex(x=>x.r[0]===S.open);if(i>=0)S.page=Math.floor(i/S.per)}
+  syncCtl();TOUCH=true;return true;
 }
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)});
-$("theme").addEventListener("click",()=>{const dark=css("--logo-dark")==="block";document.documentElement.setAttribute("data-theme",dark?"light":"dark")});
-new MutationObserver(()=>{renderStatic();if(D)drawCharts()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+$("theme").addEventListener("click",()=>{const dark=css("--logo-dark")==="block";document.documentElement.setAttribute("data-tema",dark?"light":"dark")});
+new MutationObserver(()=>{renderStatic();if(D)drawCharts()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-tema"]});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{renderStatic();if(D)drawCharts()});
 document.querySelectorAll(".nav a,.logo").forEach(a=>a.addEventListener("click",e=>{const el=document.querySelector(a.getAttribute("href"));if(el){e.preventDefault();el.scrollIntoView({block:"start"})}}));
 const bind=(id,ev,fn)=>$(id).addEventListener(ev,fn);
@@ -737,6 +793,11 @@ bind("fCrit","change",e=>{S.crit=e.target.value;relist()});
 bind("fExp","change",e=>{S.exp=e.target.value;relist()});
 bind("t1","input",e=>{S.t1=+e.target.value/100;if(S.t2>=S.t1){S.t2=Math.max(.02,S.t1-.05);$("t2").value=S.t2*100}relist()});
 bind("t2","input",e=>{S.t2=Math.min(+e.target.value/100,S.t1-.01);relist()});
+bind("pTabs","click",e=>{const b=e.target.closest("button");if(!b)return;TOUCH=true;S.p=b.dataset.p;S.page=0;$("fP").value=S.p;renderTable();const n=$("pTabs").querySelector(`[data-p="${S.p}"]`);if(n)n.focus({preventScroll:true})});
+bind("thead","click",e=>{const b=e.target.closest(".ths");if(!b)return;TOUCH=true;const k=b.dataset.sort;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:SORTS[k]};S.page=0;renderTable();const n=$("thead").querySelector(`[data-sort="${k}"]`);if(n)n.focus({preventScroll:true})});
+bind("fChips","click",e=>{const b=e.target.closest("[data-clear]");if(!b)return;TOUCH=true;const k=b.dataset.clear;if(k==="q"||k==="p"||k==="s")S[k]="";else if(k==="hm"||k==="prod")S[k]=null;else S[k]=false;S.page=0;syncCtl();renderList()});
+bind("fN","change",e=>{TOUCH=true;S.per=+e.target.value;S.page=0;renderTable()});
+bind("bFilt","click",()=>{const o=$("fPanel").classList.toggle("open");$("bFilt").setAttribute("aria-expanded",o?"true":"false")});
 bind("pgPrev","click",()=>{TOUCH=true;S.page--;renderTable()});bind("pgNext","click",()=>{TOUCH=true;S.page++;renderTable()});
 bind("bReset","click",()=>{TOUCH=true;Object.assign(S,{q:"",p:"",s:"",kev:false,x:false,chg:false,page:0,hm:null,prod:null,open:null});$("fQ").value="";$("fP").value="";$("fS").value="";$("fK").checked=$("fX").checked=$("fC").checked=false;renderList()});
 bind("bCopy","click",()=>ensureAllDet().catch(()=>{}).then(()=>copyText(tableText("\t"))));
@@ -744,7 +805,7 @@ bind("bCsv","click",()=>ensureAllDet().catch(()=>{}).then(saveCsv));
 bind("bLink","click",()=>copyText(location.origin+location.pathname+"?lang="+lang+(hashState()||"#lista")));
 bind("bMore","click",()=>setMore(!S.more));
 function setMore(v){S.more=v;$("more").hidden=!v;renderStatic();if(v)requestAnimationFrame(()=>charts.forEach(c=>c.resize()))}
-$("hoy").addEventListener("click",e=>{if(!e.target.closest("#bP1"))return;TOUCH=true;Object.assign(S,{p:"1",page:0,hm:null,prod:null});$("fP").value="1";if(!PEND)renderList();$("lista").scrollIntoView({block:"start"})});
+$("inicio").addEventListener("click",e=>{const hb=e.target.closest(".hvbtn");if(hb){TOUCH=true;Object.assign(S,{q:hb.dataset.cve,p:"",s:"",kev:false,x:false,chg:false,page:0,hm:null,prod:null,open:null});$("fQ").value=S.q;$("fP").value="";$("fS").value="";$("fK").checked=$("fX").checked=$("fC").checked=false;if(!PEND)renderList();$("tbody").closest(".card").scrollIntoView({block:"start"});return}if(!e.target.closest("#bP1"))return;TOUCH=true;Object.assign(S,{p:"1",page:0,hm:null,prod:null});$("fP").value="1";if(!PEND)renderList();$("lista").scrollIntoView({block:"start"})});
 bind("heat","click",e=>{const b=e.target.closest("button");if(!b)return;TOUCH=true;const v={b:+b.dataset.b,s:b.dataset.s};S.hm=S.hm&&S.hm.b===v.b&&S.hm.s===v.s?null:v;S.page=0;renderList();$("tbody").closest(".card").scrollIntoView({block:"nearest"})});
 bind("prods","click",e=>{const b=e.target.closest("button");if(!b)return;S.prod=S.prod===b.dataset.prod?null:b.dataset.prod;S.page=0;renderList()});
 bind("mRange","click",e=>{const b=e.target.closest("button");if(b){S.mRange=+b.dataset.v;drawCharts()}});
@@ -756,7 +817,7 @@ bind("cmpAcc","click",e=>{const b=e.target.closest("button");if(b){S.cmpAcc=b.da
 bind("regs","click",e=>{const b=e.target.closest("button");if(b){S.reg=b.dataset.reg;S.cc=null;renderRegion()}});
 bind("countries","click",e=>{const b=e.target.closest("button");if(b){S.cc=S.cc===b.dataset.cc?null:b.dataset.cc;renderRegion()}});
 const toggleRow=tr=>{TOUCH=true;S.open=S.open===tr.dataset.id?null:tr.dataset.id;renderTable();const n=$("tbody").querySelector(`tr.r[data-id="${tr.dataset.id}"]`);if(n)n.focus({preventScroll:true})};
-bind("tbody","click",e=>{if(e.target.closest("a"))return;const tr=e.target.closest("tr.r");if(tr)toggleRow(tr)});
+bind("tbody","click",e=>{const cp=e.target.closest("[data-cp]");if(cp){copyText(cp.dataset.cp);return}if(e.target.closest("a"))return;const tr=e.target.closest("tr.r");if(tr)toggleRow(tr)});
 bind("tbody","keydown",e=>{if(e.key==="Enter"||e.key===" "){const tr=e.target.closest("tr.r");if(tr){e.preventDefault();toggleRow(tr)}}});
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copyText($(b.dataset.copy).textContent)));
 

@@ -97,16 +97,17 @@ def tri(key, **kw):
     return f'<span data-pt="{E(out[1], True)}" data-en="{E(out[2], True)}">{E(out[0])}</span>'
 
 
-CSS = """*{box-sizing:border-box}body{margin:0;background:#10121F;color:#fff;font:16px/1.55 "Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-a{color:#A9ABFF}.w{max-width:820px;margin:0 auto;padding:22px 20px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
-.top img{height:30px;width:auto;display:block}.lg button{background:transparent;border:1px solid #2D3050;color:#C4C4CF;border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
-.lg button[aria-pressed=true]{background:#8789FF;color:#10121F;border-color:#8789FF}h1{font-size:clamp(26px,5vw,38px);font-weight:500;letter-spacing:-.015em;margin:14px 0 8px;font-family:ui-monospace,Menlo,Consolas,monospace}
-.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px;color:#fff}.p1{background:#C2410C}.p2{background:#D81B55}.p3{background:#8F35C4}.p4{background:#5A5C78}
-.why{font-size:18px;color:#fff;margin:6px 0 22px}dl{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:0;margin:0;border:1px solid #2D3050;border-radius:14px;overflow:hidden;background:#1A1D30}
-dt,dd{margin:0;padding:11px 14px;border-bottom:1px solid #2D3050;overflow-wrap:anywhere}dt{color:#C4C4CF;font-size:14px}dl>:nth-last-child(-n+2){border-bottom:0}
-.desc{margin:22px 0;color:#E6E6EE}.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-block;background:#8789FF;color:#10121F;border-radius:10px;padding:9px 16px;text-decoration:none;font-weight:600}
-.btn.g{background:transparent;color:#A9ABFF;border:1px solid #8789FF}footer{margin-top:34px;color:#9E9EAC;font-size:13px}em{color:#9E9EAC}
-@media(max-width:560px){dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:0}}"""
+CSS = """*{box-sizing:border-box}body{margin:0;background:#fff;color:#24273E;font:16px/1.55 "Basier Square","Geist","Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:-.01em}
+a{color:#4C51F0}.w{max-width:820px;margin:0 auto;padding:22px 20px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:30px;padding-bottom:18px;border-bottom:1px solid #EBEBFE}
+.top img{height:36px;width:auto;display:block}.lg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#F7F8FD;box-shadow:inset 0 0 0 1px #CCCCDF}
+.lg button{background:transparent;border:0;color:#737484;border-radius:7px;padding:5px 11px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.lg button[aria-pressed=true]{background:#4C51F0;color:#fff;box-shadow:inset 0 1px 0 #818AFF}h1{font-size:clamp(28px,5vw,44px);font-weight:500;letter-spacing:-.05em;line-height:1.1;margin:16px 0 12px;font-family:"Basier Mono","Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+.pill{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:600;font-size:13px;color:#fff;font-family:"Basier Mono","Geist Mono",ui-monospace,Menlo,Consolas,monospace}.p1{background:#C2410C}.p2{background:#D81B55}.p3{background:#8F35C4}.p4{background:#6E7088}
+.why{font-size:18px;font-weight:500;color:#24273E;margin:8px 0 24px}dl{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:0;margin:0;border:1px solid #DFE0FA;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(34,34,115,.05),0 16px 36px -20px rgba(34,34,115,.2)}
+dt,dd{margin:0;padding:12px 16px;border-bottom:1px solid #EBEBFE;overflow-wrap:anywhere}dt{color:#737484;background:#FAFAFF;font-family:"Basier Mono","Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding-top:15px}dl>:nth-last-child(-n+2){border-bottom:0}
+.desc{margin:24px 0;color:#5C5E75}.acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:24px}.btn{display:inline-block;background:#4C51F0;color:#fff;border-radius:10px;padding:11px 20px;text-decoration:none;font-weight:500;box-shadow:inset 0 1px 0 #818AFF,0 3px 0 #383CC3}
+.btn.g{background:#F7F8FD;color:#484A61;box-shadow:inset 0 0 0 1px #CCCCDF,0 3px 0 #CCCCDF}footer{margin-top:38px;padding-top:18px;border-top:1px solid #EBEBFE;color:#737484;font-size:13px}em{color:#737484}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{border-bottom:0;padding-bottom:4px}}"""
 JS = """(function(){var L=["es","pt","en"],l="es";try{var q=new URLSearchParams(location.search).get("lang")||localStorage.getItem("vx_lang");if(L.indexOf(q)>=0)l=q}catch(e){}
 function set(x){l=x;document.documentElement.lang=x;document.querySelectorAll("[data-pt]").forEach(function(n){if(!n.dataset.es)n.dataset.es=n.textContent;n.textContent=n.dataset[x]||n.dataset.es});
 document.querySelectorAll(".lg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===x)});document.querySelectorAll("a[data-home]").forEach(function(a){a.href="../?lang="+x});try{localStorage.setItem("vx_lang",x)}catch(e){}}
@@ -155,8 +156,9 @@ def pagina(c, r):
 <meta property="og:type" content="article"><meta property="og:title" content="{E(c)} · P{p}"><meta property="og:description" content="{meta_d}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE_URL}og.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="p.css?v={PV}"></head><body><div class="w">
-<div class="top"><a data-home href="../" aria-label="Vicarius"><img src="../logo-dark.svg" alt="Vicarius" width="79" height="30"></a>
+<div class="top"><a data-home href="../" aria-label="Vicarius"><img src="../logo-light.svg" alt="Vicarius" width="94" height="36"></a>
 <div class="lg" role="group" aria-label="Idioma"><button type="button" data-l="es">ES</button> <button type="button" data-l="pt">PT</button> <button type="button" data-l="en">EN</button></div></div>
 <a data-home href="../">{tri("volver")}</a>
 <h1>{E(c)}</h1>
@@ -214,13 +216,13 @@ try:
                 pass
         return ImageFont.load_default()
     W, Hh = 1200, 630
-    im = Image.new("RGB", (W, Hh), "#10121F")
+    im = Image.new("RGB", (W, Hh), "#222273")
     dr = ImageDraw.Draw(im)
     for x in range(660, W, 56):                     # retícula de la marca, a la derecha
-        dr.line([(x, 0), (x, 300)], fill="#1B1E38")
+        dr.line([(x, 0), (x, 300)], fill="#2E2F86")
     for y in range(0, 300, 56):
-        dr.line([(660, y), (W, y)], fill="#1B1E38")
-    dr.rectangle([0, 0, W, 10], fill="#8789FF")
+        dr.line([(660, y), (W, y)], fill="#2E2F86")
+    dr.rectangle([0, 0, W, 10], fill="#AAABF8")
     try:
         lg = Image.open(os.path.join(HERE, "og-logo.png")).convert("RGBA")
         lg = lg.resize((int(lg.width * 64 / lg.height), 64))
@@ -228,22 +230,22 @@ try:
     except Exception:
         dr.text((64, 60), "vicarius", font=font(44, True), fill="#FFFFFF")
     dr.text((64, 158), "Qué se está explotando", font=font(54, True), fill="#FFFFFF")
-    dr.text((64, 226), "y qué parchear primero", font=font(54, True), fill="#8789FF")
+    dr.text((64, 226), "y qué parchear primero", font=font(54, True), fill="#AAABF8")
     bw, gap, y0 = 250, 24, 338
     for i, (v, k) in enumerate(CIF):
         x0 = 64 + i * (bw + gap)
-        dr.rounded_rectangle([x0, y0, x0 + bw, y0 + 172], radius=18, fill="#1A1D30", outline="#2D3050", width=2)
+        dr.rounded_rectangle([x0, y0, x0 + bw, y0 + 172], radius=18, fill="#191952", outline="#4648C7", width=2)
         dr.text((x0 + 22, y0 + 30), v, font=font(44, True), fill="#FF7A3D" if i in (1, 2) else "#FFFFFF")
         words, line, ln = k.split(), "", 0                      # rótulo en dos líneas como máximo
         for w in words + [""]:
             t = (line + " " + w).strip()
             if (not w or dr.textlength(t, font=font(20)) > bw - 44) and line:
-                dr.text((x0 + 22, y0 + 100 + ln * 28), line, font=font(20), fill="#C4C4CF")
+                dr.text((x0 + 22, y0 + 100 + ln * 28), line, font=font(20), fill="#D9DAFC")
                 ln += 1
                 line = w
             else:
                 line = t
-    dr.text((64, 556), f"Corte de datos: {fecha(GEN)}, {GEN[11:16]} UTC  ·  Fuentes: NVD, CISA KEV, EPSS", font=font(22), fill="#9E9EAC")
+    dr.text((64, 556), f"Corte de datos: {fecha(GEN)}, {GEN[11:16]} UTC  ·  Fuentes: NVD, CISA KEV, EPSS", font=font(22), fill="#CCCEFF")
     dr.text((W - 64 - dr.textlength("vicarius.io", font=font(22, True)), 556), "vicarius.io", font=font(22, True), fill="#FFFFFF")
     im.save(os.path.join(OUT, "og.png"), optimize=True)
 except Exception as e:   # sin Pillow el sitio sigue funcionando con la imagen anterior, si existe

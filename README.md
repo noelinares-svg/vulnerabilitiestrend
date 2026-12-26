@@ -64,13 +64,14 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 5 minutos sin cl
 - **Probar un relevo:** `gh workflow run actualizar.yml -f espera_min=3` ordena la siguiente corrida a los 3 minutos del inicio (o al terminar de publicar, si tarda más).
 - **Clave de la NVD (opcional):** variable de entorno `NVD_API_KEY`. Es gratuita y acelera la recolección. No va dentro del código.
 - **Integración:** como página propia o dentro de un `iframe`. El archivo no depende de ningún framework.
-- **Dependencias externas en el navegador:** Chart.js 4.4.1 (cdnjs) y las fuentes Albert Sans y JetBrains Mono (Google Fonts). Se pueden alojar localmente.
+- **Dependencias externas en el navegador:** Chart.js 4.4.1 (cdnjs) y las fuentes Geist y Geist Mono (Google Fonts). Se pueden alojar localmente.
 
 ## Personalización rápida
 
 - **Textos e idiomas:** objeto `T` al inicio del script en `index.html`; cada clave tiene `[español, portugués, inglés]`.
-- **Colores y tipografía:** variables CSS en el bloque `:root` (tema claro) y sus equivalentes de tema oscuro.
-- **Tipografía de marca:** la guía de Vicarius usa Basier Square, que es comercial. Aquí se usa Albert Sans como alternativa libre; para cambiarla basta con cargar Basier Square y ajustar `--font`.
+- **Diseño:** sigue el sistema visual de vicarius.io (fondo blanco, tinta `#24273E`, marca `#4C51F0`, secciones índigo `#222273`). `site/wolf-bg.svg` y `site/bg-grid.svg` son los fondos del encabezado.
+- **Colores y tipografía:** variables CSS en el bloque `:root` (tema claro) y sus equivalentes de tema oscuro. El tema claro es el predefinido; el oscuro solo se activa con el botón, que pone `data-tema="dark"` en `<html>`.
+- **Tipografía de marca:** la guía de Vicarius usa Basier Square, que es comercial. Aquí `--font` y `--mono` nombran primero Basier Square y Basier Mono y usan Geist y Geist Mono como alternativa libre: donde las Basier estén cargadas (la web de Vicarius) se aplican solas.
 - **Enlace de demo:** `https://www.vicarius.io/request-a-demo`, usado en el botón final y en cada fila de la tabla.
 - **Reglas de prioridad:** función `prio()` en `index.html`.
 - **Dato incremental de los indicadores:** se arma en `renderPanorama()`; los conteos de 24 horas y de EPSS vienen del bloque `inc` de `data.json`.
