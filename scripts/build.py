@@ -7,7 +7,7 @@ Genera en el destino: una página estática por cada CVE P1 o en KEV (cve/CVE-..
 previa (og.png), el contenido visible sin JavaScript dentro de index.html y la huella de app.js para la caché.
 Variables: SITE_URL (dirección pública, termina en /) e INDEXAR=1 para permitir buscadores.
 """
-import json, os, sys, shutil, hashlib, datetime, re
+import json, os, sys, shutil, hashlib, datetime, re, time, urllib.request, urllib.error
 from html import escape as E
 from prioridad import prio_py, T1, T2
 
@@ -113,6 +113,11 @@ function set(x){l=x;document.documentElement.lang=x;document.querySelectorAll("[
 document.querySelectorAll(".lg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===x)});document.querySelectorAll("a[data-home]").forEach(function(a){a.href="../?lang="+x});try{localStorage.setItem("vx_lang",x)}catch(e){}}
 document.querySelector(".lg").addEventListener("click",function(e){var b=e.target.closest("button");if(b)set(b.dataset.l)});set(l)})();"""
 
+# Las páginas por CVE llevan el mismo contador de visitas que la principal: se toma de app.js para no duplicarlo.
+_app = open(os.path.join(SRC, "app.js"), encoding="utf-8").read()
+_cnt = re.search(r"/\*CONTADOR\*/(.*?)/\*FIN CONTADOR\*/", _app, flags=re.S)
+if _cnt:
+    JS += "\n" + _cnt.group(1).strip()
 
 PV = hashlib.sha1((CSS + JS).encode()).hexdigest()[:8]
 
@@ -285,4 +290,84 @@ if INDEXAR:
         + "".join(f"<url><loc>{E(u)}</loc><lastmod>{GEN[:10]}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nAllow: /\nSitemap: " + SITE_URL + "sitemap.xml\n")
 open(p_idx, "w", encoding="utf-8").write(html)
+
+# ---------- 4. Visitas: lectura del contador de GitHub e historial por día (visitas.json, lo usa visitas.html)
+# GitHub guarda el total de descargas de v.txt (páginas vistas, versión "contador") y u.txt (visitantes por día, versión "contador-u").
+# La cifra de GitHub se actualiza unos 10 minutos después de cada petición.
+# Aquí se anota, una vez por corrida, el acumulado del día (UTC). El historial se arrastra de la publicación anterior,
+# igual que hace el recolector con data.json; el total acumulado vive en GitHub y no depende de este archivo.
+# Punto de partida fijo del conteo: acumulado de GitHub al instalarlo, que solo tenía las descargas de prueba. Con None se toma la primera lectura.
+VISITAS_BASE = {"v": 7, "u": 1, "dia": "2026-12-28"}
+
+
+def _json(url, tok=None, tries=4):
+    hd = {"User-Agent": "vulnerabilitiestrend", "Accept": "application/vnd.github+json"}
+    if tok:
+        hd["Authorization"] = "Bearer " + tok
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hd), timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None                      # no existe: no es un fallo
+            err = e
+        except Exception as e:
+            err = e
+        time.sleep(3 * (i + 1))
+    raise err
+
+
+def visitas():
+    if "/" not in repo:
+        return "sin repositorio (construcción local)"
+    prev, fallo = {}, 0
+    for nombre in ("visitas.json", "visitas.bak.json"):      # dos copias: basta con que una se pueda leer
+        try:
+            d = _json(SITE_URL + nombre + "?t=" + str(int(time.time()))) or {}
+        except Exception:
+            fallo += 1
+            continue
+        if d.get("base") and not prev.get("base"):
+            prev["base"] = d["base"]
+        for dia, c in (d.get("dias") or {}).items():
+            o = prev.setdefault("dias", {}).setdefault(dia, {"v": 0, "u": 0})
+            o["v"], o["u"] = max(o["v"], int(c.get("v", 0))), max(o["u"], int(c.get("u", 0)))
+    if fallo == 2:
+        return "no se pudo leer el historial publicado; no se escribe (el total sigue en GitHub)"
+    tok, c, falta = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), {}, False
+    for tag, nombre in (("contador", "v.txt"), ("contador-u", "u.txt")):
+        try:
+            rel = _json("https://api.github.com/repos/%s/releases/tags/%s" % (repo, tag), tok)
+        except Exception:
+            continue
+        if rel is None:
+            falta = True
+            continue
+        for a in rel.get("assets", []):
+            if a["name"] == nombre:
+                c[nombre] = int(a.get("download_count") or 0)
+    out = {"base": VISITAS_BASE or prev.get("base"), "dias": prev.get("dias", {})}
+    nota = "sin lectura nueva"
+    if "v.txt" in c and "u.txt" in c:
+        hoy = datetime.datetime.now(datetime.timezone.utc).date().isoformat()      # día de la lectura, en UTC
+        if not out["base"]:
+            out["base"] = {"v": c["v.txt"], "u": c["u.txt"], "dia": hoy}     # punto de partida: lo anterior no cuenta
+        o = out["dias"].setdefault(hoy, {"v": 0, "u": 0})
+        o["v"], o["u"] = max(o["v"], c["v.txt"]), max(o["u"], c["u.txt"])
+        nota = "páginas vistas %d, visitantes por día %d (acumulados)" % (c["v.txt"], c["u.txt"])
+    elif falta:
+        nota = "falta alguna de las versiones contador"
+    if out["base"]:
+        out["act"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out["dias"] = dict(sorted(out["dias"].items()))
+        for nombre in ("visitas.json", "visitas.bak.json"):
+            json.dump(out, open(os.path.join(OUT, nombre), "w"), separators=(",", ":"))
+    return nota
+
+
+try:
+    print("VISITAS:", visitas())
+except Exception as e:                          # el contador nunca debe impedir la publicación de los datos
+    print("AVISO: visitas:", str(e)[:120])
 print("LISTO", OUT, "| páginas por CVE:", len(recs), "| app.js", h, "| indexar:", INDEXAR, "| url:", SITE_URL)

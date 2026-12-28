@@ -103,3 +103,14 @@ Luego abrir http://localhost:8000. La recolección tarda de 3 a 5 minutos sin cl
 - Las ilustraciones de ese bloque son dibujos propios, no capturas del producto.
 - Formulario de contacto: hoy el sitio enlaza a la página de demo; no captura datos.
 - Las descripciones de las CVE vienen de la NVD, casi todas en inglés.
+
+## Conteo de visitas (sitio temporal en GitHub Pages)
+
+Sin cuentas, claves ni cookies: se apoya en el contador de descargas que GitHub lleva por cada archivo de una versión ("release").
+
+- `site/app.js` (bloque `CONTADOR`) pide `v.txt` de la versión `contador` en cada página abierta y `u.txt` de la versión `contador-u` una vez al día (UTC) por navegador. Las páginas por CVE llevan el mismo bloque. Solo actúa en `*.github.io`; en otro dominio no hace nada.
+- `scripts/build.py` lee los dos contadores en cada corrida y guarda el acumulado del día en `visitas.json` (con copia `visitas.bak.json`). El historial se arrastra de la publicación anterior; el total vive en GitHub.
+- `site/visitas.html` muestra las cifras. No está enlazada desde el sitio y lleva `noindex`, pero cualquiera que tenga la dirección puede verla.
+- GitHub actualiza las cifras unos 10 minutos después de cada visita y no documenta cómo lleva la cuenta: sirven como aproximación.
+- `?contar=no` en la dirección del sitio deja de contar ese navegador; `?contar=si` lo vuelve a contar.
+- **No borrar** las versiones `contador` y `contador-u` ni sus archivos: se perdería el conteo. El `u.txt` que quedó en `contador` es de la prueba de instalación y no se usa.

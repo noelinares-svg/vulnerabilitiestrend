@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visitas del sitio · Vicarius</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<style>
+/* Página interna: visitas del sitio temporal, leídas del contador de descargas de GitHub. No está enlazada desde el sitio. */
+:root{--ink:#24273E;--ink2:#5C5E75;--ink3:#737484;--line:#DFE0FA;--line2:#EBEBFE;--brand:#4C51F0;--bg2:#FAFAFF;--o:#C2410C;
+  --font:"Basier Square","Geist","Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"Basier Mono","Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.55 var(--font);letter-spacing:-.01em}
+a{color:var(--brand)}
+.w{max-width:980px;margin:0 auto;padding:22px 20px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line2);margin-bottom:30px}
+.top img{height:36px;width:auto;display:block}
+.tag{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);background:var(--bg2);border:1px solid var(--line2);border-radius:6px;padding:7px 13px}
+h1{font-size:clamp(30px,5vw,48px);font-weight:500;letter-spacing:-.04em;line-height:1.08;margin:18px 0 10px}
+.lead{color:var(--ink2);font-size:17px;max-width:62ch;margin:0 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.kpi{background:#fff;padding:22px 22px 18px;display:flex;flex-direction:column;gap:8px}
+.kpi b{font-family:var(--mono);font-weight:400;font-size:36px;letter-spacing:-.065em;line-height:1}
+.kpi span{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.card{border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px;box-shadow:0 1px 2px rgba(34,34,115,.05),0 16px 36px -20px rgba(34,34,115,.2)}
+.card h2{font-size:19px;font-weight:500;letter-spacing:-.025em;margin:0 0 4px}
+.sub{color:var(--ink3);font-size:13.5px;margin:0 0 14px}
+.chart{position:relative;height:280px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line2);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);background:var(--bg2)}
+td{font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.tw{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:420px;overflow-y:auto}
+.plain{background:var(--bg2);border:1px solid var(--line2);border-radius:6px;padding:12px 14px;font-size:14px;color:var(--ink2)}
+.plain b{font-weight:500;color:var(--ink)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;font-size:13.5px;font-weight:500;border:0;border-radius:10px;padding:9px 16px;cursor:pointer;background:#F7F8FD;color:#484A61;box-shadow:inset 0 0 0 1px #CCCCDF,0 3px 0 #CCCCDF}
+button.p{background:var(--brand);color:#fff;box-shadow:inset 0 1px 0 #818AFF,0 3px 0 #383CC3}
+#msg{padding:40px 0;color:var(--ink2);text-align:center}
+[hidden]{display:none!important}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:16px}.kpi b{font-size:28px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="./" aria-label="Vicarius"><img src="logo-light.svg" alt="Vicarius" width="94" height="36"></a><a href="./">← Volver al sitio</a></div>
+  <span class="tag">Uso interno</span>
+  <h1>Visitas del sitio</h1>
+  <p class="lead" id="lead">Cuántas páginas se abren y cuántos visitantes distintos tiene el sitio cada día, según el contador de descargas de GitHub.</p>
+  <div id="msg">Cargando…</div>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="card"><h2>Visitas por día</h2><p class="sub">Barras: páginas vistas. Línea: visitantes distintos. Los días van en hora UTC: cambian a las 19:00 de Colombia.</p><div class="chart"><canvas id="ch" role="img" aria-label="Visitas por día"></canvas></div></div>
+    <div class="card"><h2>Detalle por día</h2><p class="sub" id="act"></p><div class="tw"><table><thead><tr><th scope="col">Día (UTC)</th><th scope="col">Páginas vistas</th><th scope="col">Visitantes</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+    <div class="plain"><b>Cómo se cuenta.</b> Cada vez que alguien abre el sitio o una ficha de CVE, su navegador pide un archivo mínimo alojado en GitHub, y GitHub lleva la cuenta. Un segundo archivo se pide solo la primera vez del día en cada navegador: esos son los visitantes. No hay cookies ni datos personales.<br><br><b>Límites.</b> GitHub actualiza la cifra unos 10 minutos después de cada visita. Cuenta navegadores, no personas: quien entra desde el celular y el computador cuenta dos veces, y quien vuelve otro día cuenta de nuevo como visitante de ese día. No se sabe el país ni de dónde llegó la visita. GitHub no documenta cómo lleva esta cuenta, así que las cifras son una buena aproximación, no una medición exacta.
+      <div class="acts"><button type="button" class="p" id="bRel">Actualizar</button><button type="button" id="bMe"></button></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname),rp=location.pathname.split("/")[1];
+  var REPO=m&&rp?m[1]+"/"+rp:"noelinares-svg/vulnerabilitiestrend";
+  var nf=function(n){return new Intl.NumberFormat("es-CO").format(n)};
+  var fd=function(d,o){return new Intl.DateTimeFormat("es-CO",Object.assign({timeZone:"UTC",day:"numeric",month:"short"},o||{})).format(new Date(d+"T12:00:00Z"))};
+  var J=function(u,h){return fetch(u,h||{}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
+  // este navegador: contar o no sus propias visitas (la misma marca que usa el sitio)
+  function me(){var no=null;try{no=localStorage.getItem("vx_nocontar")}catch(e){}$("bMe").textContent=no?"Volver a contar este navegador":"No contar este navegador";return no}
+  $("bMe").addEventListener("click",function(){try{if(me())localStorage.removeItem("vx_nocontar");else localStorage.setItem("vx_nocontar","1")}catch(e){}me()});me();
+  $("bRel").addEventListener("click",function(){location.reload()});
+  var GH=function(t){return J("https://api.github.com/repos/"+REPO+"/releases/tags/"+t,{headers:{Accept:"application/vnd.github+json"}})};
+  var cnt=function(rel,n){var r=null;if(rel&&rel.assets)rel.assets.forEach(function(x){if(x.name===n)r=x.download_count||0});return r};
+  Promise.all([J("visitas.json?t="+Date.now()),GH("contador"),GH("contador-u")]).then(function(a){
+    var h=a[0],lv=cnt(a[1],"v.txt"),lu=cnt(a[2],"u.txt"),live=lv!=null&&lu!=null?{v:lv,u:lu}:null;
+    if(!h&&!live){$("msg").textContent="Aún no hay datos. El conteo empieza cuando existan las versiones «contador» y «contador-u» en el repositorio.";return}
+    var base=(h&&h.base)||live,dias=Object.assign({},(h&&h.dias)||{}),hoy=new Date().toISOString().slice(0,10);
+    if(live){var o=dias[hoy]||{v:0,u:0};dias[hoy]={v:Math.max(o.v,live.v),u:Math.max(o.u,live.u)}}
+    var ks=Object.keys(dias).sort(),rows=[],pv=base.v,pu=base.u;
+    ks.forEach(function(k){var dv=Math.max(0,dias[k].v-pv),du=Math.max(0,dias[k].u-pu);rows.push({d:k,v:dv,u:du});pv=Math.max(pv,dias[k].v);pu=Math.max(pu,dias[k].u)});
+    var tv=pv-base.v,tu=pu-base.u,last=rows[rows.length-1]||{v:0,u:0},n=rows.length||1,esHoy=last.d===hoy;
+    var kp=[[nf(tv),"Páginas vistas desde el "+fd(base.dia||ks[0]||hoy,{year:"numeric"})],[nf(tu),"Visitantes (suma de los visitantes de cada día)"],[nf(last.v)+" / "+nf(last.u),(esHoy?"Hoy":"Último día")+": páginas vistas / visitantes"],[nf(Math.round(tu/n*10)/10),"Visitantes por día, en promedio"]];
+    $("kpis").innerHTML=kp.map(function(x){return '<div class="kpi"><b>'+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
+    $("tb").innerHTML=rows.slice().reverse().map(function(r){return "<tr><td>"+fd(r.d,{year:"numeric",weekday:"short"})+(r.d===hoy?" · en curso":"")+"</td><td>"+nf(r.v)+"</td><td>"+nf(r.u)+"</td></tr>"}).join("")||'<tr><td colspan="3">Sin días registrados todavía.</td></tr>';
+    $("act").textContent=(h&&h.act?"Historial guardado hasta el "+fd(h.act.slice(0,10),{year:"numeric"})+", "+h.act.slice(11,16)+" UTC. ":"")+(live?"Cifras de hoy leídas de GitHub en este momento.":"No se pudo leer GitHub ahora: se muestra solo el historial guardado.");
+    $("msg").hidden=true;$("app").hidden=false;
+    var draw=function(){if(!window.Chart)return setTimeout(draw,80);
+      Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;Chart.defaults.color="#5C5E75";
+      new Chart($("ch"),{data:{labels:rows.map(function(r){return fd(r.d)}),datasets:[{type:"line",label:"Visitantes",data:rows.map(function(r){return r.u}),borderColor:"#C2410C",backgroundColor:"#C2410C",borderWidth:2,pointRadius:3,tension:.3},{type:"bar",label:"Páginas vistas",data:rows.map(function(r){return r.v}),backgroundColor:"#4C51F0",borderRadius:4,maxBarThickness:46}]},
+        options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{usePointStyle:true,boxWidth:8}}},scales:{x:{grid:{display:false}},y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#EBEBFE"}}}}});
+    };draw();
+  });
+})();
+</script>
+</body>
+</html>

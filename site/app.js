@@ -861,3 +861,23 @@ getJ("data.json",bucket()).then(j=>{
 window.addEventListener("hashchange",()=>{if(!PEND)goHash()});
 if(window.claude&&window.claude.use)window.claude.use("downloads").then(d=>{if(d){downloads=d;$("bCsv").hidden=false}}).catch(()=>{});
 else $("bCsv").hidden=false;
+
+/*CONTADOR*/
+/* Conteo de visitas del sitio temporal: solo actúa en *.github.io, sin cuentas ni cookies.
+   GitHub lleva el número de descargas de dos archivos mínimos alojados en versiones del repositorio:
+   v.txt (versión "contador") se pide en cada apertura y u.txt (versión "contador-u") una vez al día (UTC) por navegador.
+   Van en versiones distintas para que GitHub cuente cada archivo por separado; la cifra se actualiza unos 10 minutos después.
+   La página visitas.html muestra el resultado.
+   ?contar=no deja de contar este navegador y ?contar=si lo vuelve a contar. */
+(function(){try{
+  var m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname),rp=location.pathname.split("/")[1];
+  if(!m||!rp||navigator.webdriver)return;
+  var q=new URLSearchParams(location.search).get("contar"),no=null,dia=null;
+  try{if(q==="no")localStorage.setItem("vx_nocontar","1");else if(q==="si")localStorage.removeItem("vx_nocontar");no=localStorage.getItem("vx_nocontar");dia=localStorage.getItem("vx_dia")}catch(e){}
+  if(no)return;
+  var B="https://github.com/"+m[1]+"/"+rp+"/releases/download/",hoy=new Date().toISOString().slice(0,10);
+  var hit=function(f){fetch(B+f,{mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"}).catch(function(){})};
+  hit("contador/v.txt");
+  if(dia!==hoy){hit("contador-u/u.txt");try{localStorage.setItem("vx_dia",hoy)}catch(e){}}
+}catch(e){}})();
+/*FIN CONTADOR*/

@@ -79,7 +79,9 @@ jobs:
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: python scripts/collect.py site/data.json
-      - name: Armar el sitio (páginas por CVE, vista previa y contenido sin JavaScript)
+      - name: Armar el sitio (páginas por CVE, vista previa, contenido sin JavaScript y conteo de visitas)
+        env:
+          GH_TOKEN: ${{ github.token }}      # solo para leer el contador de visitas (descargas de la versión "contador")
         run: |
           pip install --quiet pillow || echo "Sin Pillow: no se regenera la imagen de vista previa"
           python scripts/build.py site _site
